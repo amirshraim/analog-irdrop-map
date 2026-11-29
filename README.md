@@ -233,7 +233,27 @@ Digital 8-bit reference for this 4,736-MAC network (45 nm numbers quoted from me
   energy but worsen IR drop. Untested.
 * DR+clip's accuracy is on the hardware family it trained on; r=.03 still collapses (Exp 3).
 
-## Next
+## Experiments 5-9 — final report
+
+Full write-up: [`report/REPORT.md`](report/REPORT.md) (Arabic summary:
+[`report/SUMMARY_ar.md`](report/SUMMARY_ar.md)). Fashion-MNIST, 196x64 crossbar layer, wire
+resistances from published values, simulator checked against ngspice and IBM aihwkit's
+measured-PCM model, 5 pre-registered confirmatory experiments.
+
+```
+for t in physics nonideal energy pcm calibration spice; do python -m tests.test_$t; done  # spice needs ngspice
+python -m experiments.exp5 ... exp9          # 35-45 min each on 4 cores
+python -m experiments.plot_exp9
+```
+
+Main finding: training over a random chip family and row x column calibration are
+substitutes, and the read chain decides which one wins. With read noise at the level of an
+ideal 8-bit ADC, family training + a label-free per-column recalibration is best: worst-case
+accuracy over the family 67.6% vs 60.9% for the noise-trained baseline with its best
+calibration (+6.7, 95% CI [2.1, 11.4]); with a noise-free read chain the baseline with full
+calibration is better (-2.7 [-4.5, -0.9]).
+
+## Next (before Experiments 5-9)
 1. Sim-to-real: build a small physical crossbar, measure wire resistance / noise / faults /
    ADC behaviour, and test whether Experiments 1–4 predict it. This is the experiment that can
    falsify everything above.
