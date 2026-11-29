@@ -35,8 +35,10 @@ class EnergyParams:
     g_on_us: float = 10.0        # microsiemens (R_on = 100 kOhm)
     t_read_ns: float = 10.0      # integration window
     add_pj: float = 0.05         # digital add of one partial sum
-    # --- digital reference (45 nm, Horowitz ISSCC 2014, quoted from memory:
-    #     VERIFY before citing; newer nodes are lower) ---
+    # --- digital reference (45 nm, 0.9 V, Horowitz ISSCC 2014, Fig. 1.1.9) ---
+    # Checked 2026-11-29 (research/energy_check.md): 8b add 0.03 / 8b mult 0.2 match a
+    # third-party transcription of the figure (secondhand; the figure is an image).
+    # SRAM and DRAM rows NOT verified; the paper's text gives DRAM access as "1 to 2nJ".
     mac8_pj: float = 0.23        # 8-bit multiply (0.2) + add (0.03)
     sram_pj_per_byte: float = 1.25   # 5 pJ per 32-bit read, 8 KB SRAM
     dram_pj_per_byte: float = 160.0  # 640 pJ per 32-bit DRAM access
