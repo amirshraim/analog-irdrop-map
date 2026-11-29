@@ -44,10 +44,6 @@ def test_recalibration_is_identity_on_ideal_chip():
     print("PASS test_recalibration_is_identity_on_ideal_chip")
 
 
-if __name__ == "__main__":
-    test_separable_fit_recovers_exact_gains()
-    test_separable_calibration_reduces_ir_error()
-    test_recalibration_is_identity_on_ideal_chip()
 
 
 def test_ls_separable_is_harmless_without_ir_drop():
@@ -65,5 +61,27 @@ def test_ls_separable_is_harmless_without_ir_drop():
     print("PASS test_ls_separable_is_harmless_without_ir_drop")
 
 
+def test_ls_separable_finite_on_tiny_remainder_tile():
+    """Regression (Exp 9 development run): 196 rows in tiles of 64 leave a 4-row tile, where
+    a column can hold a single device. If that device is stuck OFF (G 0.27 programmed, A 0
+    read) the old fit gave c = 0 and the calibration divided by zero (NaN outputs); if it is
+    stuck ON with a tiny target (G 0.002, A 0.033) it gave c = 37. Both factors must now be
+    left uncorrected (1.0), and normal columns must still be fitted."""
+    from cim.nonideal import _fit_separable_ls
+    G = np.array([[0.00, 0.000, .5, .3], [0.00, 0.000, .4, .6],
+                  [0.27, 0.002, .7, .2], [0.00, 0.000, .3, .5]])
+    A = 0.6 * G * np.array([1, 1, 0.8, 0.9])
+    A[2, 0], A[2, 1] = 0.0, 0.033
+    r, (c,) = _fit_separable_ls([A], [G])
+    assert np.isfinite(r).all() and np.isfinite(c).all() and (c > 0).all(), (r, c)
+    assert c[0] == 1.0 and c[1] == 1.0, c
+    assert np.allclose(r[:, None] * c[None, 2:] * G[:, 2:], A[:, 2:], rtol=1e-6)
+    print(f"PASS test_ls_separable_finite_on_tiny_remainder_tile (c = {np.round(c, 3)})")
+
+
 if __name__ == "__main__":
+    test_separable_fit_recovers_exact_gains()
+    test_separable_calibration_reduces_ir_error()
+    test_recalibration_is_identity_on_ideal_chip()
     test_ls_separable_is_harmless_without_ir_drop()
+    test_ls_separable_finite_on_tiny_remainder_tile()

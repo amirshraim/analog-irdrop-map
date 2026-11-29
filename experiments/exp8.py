@@ -18,10 +18,17 @@ PRE-REGISTERED HYPOTHESES (seed means; SC = least-squares separable calibration)
   H5 Unseen measured-PCM model at the highest family r (2e-3), SC+recal: both
      DR+clip+gain+RT and noise+clip+RT within 5 points of their own ideal-chip accuracy.
 
+Run log. The first launch was stopped during evaluation, before any Exp 8 result was
+looked at, because the Exp 9 development run exposed a bug in the LS estimator: in the
+4-row remainder tile (196 = 3x64 + 4) a column with one stuck device got a factor of 0
+(-> NaN outputs) or 37. Fixed in cim.nonideal._fit_separable_ls (unidentifiable factors are
+left at 1), regression test tests/test_calibration.py; then re-run unchanged otherwise.
+
 Run:  python -m experiments.exp8      (~40 min on 4 cores)
 """
 import json
 import time
+import pickle
 import dataclasses
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -51,11 +58,18 @@ def log(*a):
 
 
 def fit(job):
+    """Trained models are cached (training is deterministic given the seed), so an
+    interrupted run does not have to re-train."""
     name, seed = job
+    f = Path("/tmp/veqic_exp8_models") / f"{name}_{seed}.pkl"
+    if f.exists():
+        return name, seed, pickle.loads(f.read_bytes()), 0.0
     Xtr, _, ytr, _ = load_fashion()
     t = time.time()
-    return name, seed, train(Xtr, ytr, seed=seed, epochs=EPOCHS, refresh=REFRESH,
-                             **METHODS[name]), time.time() - t
+    m = train(Xtr, ytr, seed=seed, epochs=EPOCHS, refresh=REFRESH, **METHODS[name])
+    f.parent.mkdir(exist_ok=True)
+    f.write_bytes(pickle.dumps(m))
+    return name, seed, m, time.time() - t
 
 
 def evaluate(job):

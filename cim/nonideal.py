@@ -186,7 +186,17 @@ def _fit_separable_ls(A_list, G_list, iters=30):
             for A, G, c in zip(A_list, G_list, cs):
                 R = A - r[:, None] * c[None, :] * G
                 masks.append(np.abs(R) <= 4 * 1.4826 * np.median(np.abs(R)) + 1e-12)
-    return r, cs
+    # Guard (found in the Exp 9 development run): in a tiny remainder tile (196 = 3x64 + 4
+    # rows) a column can carry almost no conductance, and its factor is then unidentifiable
+    # (fits of 0 or 37 were seen; 1/0 gave NaN outputs). A factor is kept only if its
+    # column's weight in the fit is >= 1% of the median column weight and it is positive.
+    out = []
+    for G, c, m in zip(G_list, cs, masks):
+        d = ((G * G * m) * (r * r)[:, None]).sum(0)
+        ok = np.isfinite(c) & (c > 0) & (d >= 0.01 * np.median(d[d > 0]) if (d > 0).any() else False)
+        out.append(np.where(ok, c, 1.0))
+    r = np.where(np.isfinite(r) & (r > 0), r, 1.0)
+    return r, out
 
 
 def _sep_comp(A_pos, A_neg, G_pos, G_neg, cfg):
