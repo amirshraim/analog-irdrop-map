@@ -108,6 +108,23 @@ def test_physics_training_plumbing():
     assert np.abs(c.W1).sum() < np.abs(a.W1).sum(), "l1 must shrink weights"
 
 
+def test_multiplicative_noise_and_sampler():
+    from cim.nonideal import sample_hardware
+    rng = np.random.default_rng(5)
+    G = np.full((500, 500), 0.5)
+    out = _array(G, NonIdeal(sigma_rel=0.1), rng)
+    assert abs(out.mean() - 0.5) < 2e-3 and abs(out.std() - 0.05) < 1e-3
+    draws = [sample_hardware(rng) for _ in range(4000)]
+    ideal = np.mean([d == NonIdeal() for d in draws])
+    assert abs(ideal - 0.15) < 0.02, ideal
+    real = [d for d in draws if d != NonIdeal()]
+    assert all(5e-4 <= d.r_wire <= 1.5e-2 and 0 <= d.stuck <= 0.05 and 0 <= d.sigma <= 0.10
+               and 0 <= d.nu_std <= 0.04 and d.tile_rows in (0, 32, 16) for d in real)
+    assert abs(np.mean([d.tile_rows == 0 for d in real]) - 0.5) < 0.03
+    assert abs(np.mean([np.log(d.r_wire) for d in real]) - np.mean(np.log([5e-4, 1.5e-2]))) < 0.05, \
+        "r_wire must be log-uniform"
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

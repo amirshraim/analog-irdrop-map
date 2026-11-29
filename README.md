@@ -123,8 +123,59 @@ uses the evaluation scenario's own hardware model — real chips will not match 
 exactly, so (2) is the central risk, not a footnote. No claim of novelty: hardware-aware /
 in-situ training exists in the literature; what is ours is the measured tension and tradeoffs.
 
+## Experiment 3 — domain-randomised physics training (DR)
+
+```
+python -m experiments.exp3        # ~15 min; results/exp3.png, exp3.json, exp3.log
+```
+A new random chip is drawn every 5 training steps from a fixed family
+(`cim.nonideal.sample_hardware`: 15% ideal chip, else r in [5e-4,1.5e-2] log-uniform,
+stuck 0–5%, σ 0–0.10, drift spread 0–0.04, tiles none/32/16). Ranges were fixed before any
+result. **Success criterion pre-registered in the script**: accuracy on 'combined' ≥ 92% AND
+worst accuracy over all in-range scenarios ≥ 85%. 5 seeds x 10 chips, test accuracy %:
+
+| scenario | noise | noise+clip | physics | physics+clip | DR | **DR+clip** |
+|---|---|---|---|---|---|---|
+| ideal chip | 93.7 | 97.7 | 93.9 | 63.9 | 92.3 | **96.9** |
+| combined | 88.1 | 63.2 | 91.4 | **96.7** | 87.0 | 94.3 |
+| r=.002 | 89.9 | 84.3 | 89.7 | 90.5 | 87.0 | **96.3** |
+| r=.01 | 80.1 | 28.5 | 88.8 | 78.3 | 83.8 | **88.9** |
+| stuck 5% | 69.8 | 59.6 | 67.0 | **94.5** | 67.0 | 91.6 |
+| tiles 32 / 16 | 90.0 / 89.4 | 89.3 / 91.4 | 84.9 / 84.4 | 68.8 / 69.0 | 86.6 / 86.0 | **95.6 / 95.3** |
+| *worst in-range* | 69.8 | 28.5 | 67.0 | 63.9 | 67.0 | **88.9** |
+| *pre-reg success* | no | no | no | no | no | **YES** |
+| r=.03 (beyond range) | 10.6 | 10.5 | **64.6** | 13.4 | 37.7 | 22.6 |
+| stuck 10% (beyond) | 50.9 | 55.4 | 43.6 | **89.6** | 48.4 | 88.3 |
+| σ=.2 (beyond) | 60.6 | 56.0 | 53.1 | **92.0** | 58.3 | 90.2 |
+| multiplicative noise (unseen form) | 88.2 | 63.8 | 93.2 | **96.2** | 88.4 | 94.0 |
+
+### What it says
+1. **Only DR+clip met the pre-registered criterion** (94.3 on combined, worst in-range 88.9).
+   It also recovers the ideal chip (96.9, vs 63.9 for physics+clip) and tiling (95+).
+2. **Neither ingredient alone works.** DR without clip: worst in-range 67 (stuck faults
+   kill it). Clip without physics-awareness: 28.5 at r=.01 (Exp 1). The combination resolves
+   the tension found in Exp 1: clip handles random effects, DR teaches the net the systematic
+   IR-drop pattern.
+3. **Generality costs peak accuracy**: 94.3 vs 96.7 for the specialist physics+clip on its
+   own hardware (-2.4 points).
+4. **It does NOT extrapolate in r**: at r=.03 (2x the trained maximum) DR+clip collapses to
+   22.6. The trained family must COVER the real hardware, so the real device must be
+   characterised. It does handle stuck 10%, σ=.2 and an unseen (multiplicative) noise form
+   (88–94), though those are mild extrapolations on effects that clipping already handles.
+
+### Caveats (important)
+* Tile sizes 32/16, r=.002/.01 and stuck 5% are INSIDE the training family: those columns are
+  interpolation, not generalisation. Honest generalisation evidence = the 'beyond' rows.
+* Thresholds (92/85) were set by me before running, but are arbitrary; DR+clip's margin is
+  2.3 / 3.9 points. Clip k=1.5 inherited from Exp 0 (chosen on test there: mild bias).
+* Everything depends on the fidelity of MY hardware model; sim-to-real gap is unknown.
+* Training cost: an exact circuit solve per chip draw; fine for 64x64 tiles, open for large
+  arrays. Tiling still costs extra ADC reads (energy not modelled).
+* Tiny data/net; 5 seeds; no significance tests beyond seed spread.
+
 ## Next
-1. Domain-randomised physics training (sample r, stuck rate, tile size per chip) to keep
-   most of the peak accuracy AND survive mismatch. Test: unseen hardware, ideal chip.
-2. Energy model including ADC reads per tile, so tiling can be compared fairly.
-3. Understand why L1 failed; CIFAR-10 / larger nets.
+1. Energy model (ADC reads per tile, array size) so accuracy can be traded against energy.
+2. Harder data (CIFAR-10) and bigger nets; check whether DR+clip survives.
+3. Sim-to-real: build a small physical crossbar, measure r / noise / faults, test the
+   prediction directly. This is the experiment that can falsify all of the above.
+4. Understand why L1 failed.

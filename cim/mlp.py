@@ -102,8 +102,9 @@ def train(X, y, mode, sigma_train=0.0, clip_k=None, n_hid=64, epochs=150,
             elif mode == 'physics':
                 if t % refresh == 0:   # re-sample chip; cache its DEVIATION from ideal
                     from .nonideal import chip_weights
-                    dev = (chip_weights(model.W1, phys_cfg, rng) - model.W1,
-                           chip_weights(model.W2, phys_cfg, rng) - model.W2)
+                    cfg = phys_cfg(rng) if callable(phys_cfg) else phys_cfg  # callable = random chip
+                    dev = (chip_weights(model.W1, cfg, rng) - model.W1,
+                           chip_weights(model.W2, cfg, rng) - model.W2)
                 W1, W2 = model.W1 + dev[0], model.W2 + dev[1]
             else:  # noise injection: forward through a freshly 'programmed' chip
                 W1 = effective_weights(model.W1, sigma_train, rng)

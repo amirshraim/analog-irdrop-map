@@ -37,6 +37,8 @@ class NonIdeal:
     tile_rows: int = 0        # >0: split each array into tiles of this many rows
                               # (shorter bit lines; partial sums added digitally,
                               # costs one ADC read per tile)
+    sigma_rel: float = 0.0    # MULTIPLICATIVE programming noise G*(1+s*N): a different
+                              # noise FORM, used only to test generalisation
 
 
 def ir_drop_matrix(G, r_wire):
@@ -88,6 +90,8 @@ def ir_tiled(G, r_wire, tile_rows):
 def _array(G, cfg, rng):
     """One physical array through the chain: noise -> stuck -> drift."""
     G = program(G, cfg.sigma, rng)
+    if cfg.sigma_rel > 0:
+        G = np.clip(G * (1 + cfg.sigma_rel * rng.standard_normal(G.shape)), 0.0, G_MAX)
     if cfg.stuck > 0:
         hit = rng.random(G.shape) < cfg.stuck
         on = rng.random(G.shape) < 0.5
@@ -96,6 +100,22 @@ def _array(G, cfg, rng):
         nu = np.clip(cfg.nu_mean + cfg.nu_std * rng.standard_normal(G.shape), 0.0, None)
         G = G * cfg.drift_ratio ** (-nu)
     return G
+
+
+def sample_hardware(rng):
+    """Domain randomisation: draw one random chip from a fixed family.
+    Ranges were fixed BEFORE any Experiment-3 result and are not tuned:
+      15%  ideal chip (keeps the net usable on perfect hardware)
+      else r_wire ~ logU[5e-4, 1.5e-2], stuck ~ U[0, .05], sigma ~ U[0, .10],
+           drift nu_std ~ U[0, .04] (ratio 1e4, nu_mean .05, compensated),
+           tiles: none 50% / 32 rows 25% / 16 rows 25%."""
+    if rng.random() < 0.15:
+        return NonIdeal()
+    return NonIdeal(sigma=rng.uniform(0, 0.10), stuck=rng.uniform(0, 0.05),
+                    drift_ratio=1e4, nu_mean=0.05, nu_std=rng.uniform(0, 0.04),
+                    drift_comp=True,
+                    r_wire=float(np.exp(rng.uniform(np.log(5e-4), np.log(1.5e-2)))),
+                    tile_rows=int(rng.choice([0, 0, 32, 16])))
 
 
 def chip_weights(W, cfg, rng):
