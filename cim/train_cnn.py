@@ -89,7 +89,7 @@ def run(model, X, y, epochs, lr, seed, method="clean", sigma_train=0.15, clip_k=
             opt.step()
             if clip_k is not None:
                 model.clip_(clip_k)
-            tot, n, t = tot + float(loss), n + 1, t + 1
+            tot, n, t = tot + float(loss.detach()), n + 1, t + 1
         if log:
             log(f"    [{method} s{seed}] epoch {ep + 1}/{epochs} loss {tot / n:.3f} "
                 f"({time.time() - t0:.0f}s, chip draws {chip_s:.0f}s)")

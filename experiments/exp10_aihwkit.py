@@ -22,6 +22,9 @@ Settings: r in {0 (no IR drop), 7.5e-4, 2e-3}, CHIPS_B chips each.
 Run:  python -m experiments.exp10_aihwkit          (after exp10 train)
       python -m experiments.exp10_aihwkit --dev    (development models)
 """
+import os
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
 import sys
 import copy
 import json

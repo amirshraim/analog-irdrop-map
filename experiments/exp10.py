@@ -21,6 +21,9 @@ Steps:
   python -m experiments.exp10 aihwkit    # aihwkit       -> results/exp10_aihwkit.jsonl
   python -m experiments.exp10 judge      # statistics + pre-registered hypotheses
 """
+import os
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")   # 4 worker processes x 1 BLAS thread (no oversubscription)
 import sys
 import zlib
 import json
@@ -172,6 +175,88 @@ def eval_all(seeds, epochs, out, base=10_000, methods=METHODS):
                 + " ".join(f"{v * 100:5.1f}" for v in r["acc"].values()) + f"  ({time.time() - t0:.0f}s)")
 
 
+# ---------------------------------------------------------------- pre-registered hypotheses
+# Written after the development run (seed 100, 3 fine-tuning epochs; results/exp10_dev.jsonl,
+# NOT reported as results) and BEFORE any confirmatory evaluation (seeds 50-54, 10 epochs).
+# 'worst' = worst in-family accuracy (min over the 7 Exp 6 in-family scenarios), per seed;
+# nc = noise+clip (the strongest baseline in Exp 9), DR = DR+clip+gain (ours);
+# 'best protocol' of a method = its protocol with the highest seed-mean worst accuracy.
+# All differences are paired by seed; 95% CI = t-interval, 4 d.o.f.
+HYPOTHESES = {
+    "H1": "main replication of Exp 9: at eta .01, DR (recal only) worst - nc (its best protocol)"
+          " worst >= +5 points, 95% CI excluding 0",
+    "H2": "noise-free read (eta 0), each with its best protocol: DR worst - nc worst > 0,"
+          " 95% CI excluding 0 (in Exp 8, on the small net, this was NEGATIVE: -2.7)",
+    "H3": "cost on a perfect chip: DR ideal-chip accuracy (eta 0, recal) >= clean - 4 and >= nc - 3",
+    "H4": "unseen measured-PCM model (mean of the 4 PCM 1-day scenarios), eta .01: DR (recal)"
+          " - nc (best protocol for that mean) >= +5, 95% CI excluding 0",
+    "H5": "replication of Exp 9 H4: DR recal-only advantage over nc recal-only (worst) shrinks"
+          " with read noise: adv(0) > adv(.01) > adv(.03)",
+    "H6a": "independent simulator (IBM aihwkit, part B), its r 7.5e-4 setting: DR - nc > 0,"
+           " 95% CI excluding 0 (the development run points the OTHER way: -4.2; at aihwkit's"
+           " r 2e-3 both collapsed to ~10% and clean kept 76%, so r 2e-3 is reported, not tested)",
+    "H6b": "aihwkit, no IR drop: DR >= nc - 3",
+}
+
+
+def ci(d):
+    d = np.asarray(d, float)
+    h = T_CRIT * d.std(ddof=1) / np.sqrt(len(d))
+    return [float(d.mean()), float(d.mean() - h), float(d.mean() + h)]
+
+
+def judge(path=None, path_b=None, seeds=SEEDS, dev=False):
+    from experiments.exp6 import IN_FAMILY, PCM
+    path = path or OUT / "exp10_eval.jsonl"
+    path_b = path_b or OUT / "exp10_aihwkit.jsonl"
+    R = {}
+    for line in path.read_text().splitlines():
+        r = json.loads(line)
+        R[(r["method"], r["seed"], r["scenario"])] = r["acc"]
+    acc = lambda n, s, sc, e, p: 100 * R[(n, s, sc)][f"{e}|{p}"]
+    worst = lambda n, e, p: np.array([min(acc(n, s, sc, e, p) for sc in IN_FAMILY) for s in seeds])
+    pcm = lambda n, e, p: np.array([np.mean([acc(n, s, sc, e, p) for sc in PCM]) for s in seeds])
+    best = lambda f, n, e: max(PROTOCOLS, key=lambda p: f(n, e, p).mean())
+    nc, dr = "noise+clip", "DR+clip+gain"
+    st = {}
+    st["table"] = {sc: {n: {f"{e}|{p}": float(np.mean([acc(n, s, sc, e, p) for s in seeds]))
+                            for e in ETAS for p in PROTOCOLS} for n in METHODS} for sc in scenarios()}
+    st["worst"] = {n: {f"{e}|{p}": float(worst(n, e, p).mean()) for e in ETAS for p in PROTOCOLS}
+                   for n in METHODS}
+    st["best_protocol"] = {n: {str(e): best(worst, n, e) for e in ETAS} for n in METHODS}
+    b01 = best(worst, nc, 0.01)
+    st["H1"] = ci(worst(dr, 0.01, "recal") - worst(nc, 0.01, b01))
+    st["H2"] = ci(worst(dr, 0.0, best(worst, dr, 0.0)) - worst(nc, 0.0, best(worst, nc, 0.0)))
+    ideal = {n: float(np.mean([acc(n, s, "ideal chip", 0.0, "recal") for s in seeds])) for n in METHODS}
+    st["ideal"] = ideal
+    st["H4"] = ci(pcm(dr, 0.01, "recal") - pcm(nc, 0.01, best(pcm, nc, 0.01)))
+    st["H5"] = {str(e): ci(worst(dr, e, "recal") - worst(nc, e, "recal")) for e in ETAS}
+    H = {"H1": st["H1"][0] >= 5 and st["H1"][1] > 0,
+         "H2": st["H2"][1] > 0,
+         "H3": ideal[dr] >= ideal["clean"] - 4 and ideal[dr] >= ideal[nc] - 3,
+         "H4": st["H4"][0] >= 5 and st["H4"][1] > 0,
+         "H5": st["H5"]["0.0"][0] > st["H5"]["0.01"][0] > st["H5"]["0.03"][0]}
+    if path_b.exists():
+        from experiments.exp10_aihwkit import SETTINGS
+        B = {}
+        for line in path_b.read_text().splitlines():
+            r = json.loads(line)
+            B[(r["method"], r["seed"], r["setting"])] = 100 * r["acc"]
+        if all((n, s, k) in B for n in METHODS for s in seeds for k in SETTINGS):
+            st["aihwkit"] = {k: {n: float(np.mean([B[(n, s, k)] for s in seeds])) for n in METHODS}
+                             for k in SETTINGS}
+            d = lambda k: np.array([B[(dr, s, k)] - B[(nc, s, k)] for s in seeds])
+            st["H6"] = {k: ci(d(k)) for k in SETTINGS}
+            mid, lo = "aihwkit PCM 1 day, r 7.5e-4", "aihwkit PCM 1 day, no IR drop"
+            H["H6a"] = st["H6"][mid][1] > 0
+            H["H6b"] = st["H6"][lo][0] >= -3
+    st["hypotheses"] = H
+    if not dev:
+        (OUT / "exp10.json").write_text(json.dumps(st, indent=1))
+    log(json.dumps({k: v for k, v in st.items() if k not in ("table",)}, indent=1))
+    return st
+
+
 # ---------------------------------------------------------------- entry
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -180,8 +265,14 @@ if __name__ == "__main__":
     elif cmd == "dev":
         train_all([DEV_SEED], 3)
         eval_all([DEV_SEED], 3, OUT / "exp10_dev.jsonl", base=20_000)
+    elif cmd == "dev_eval":
+        eval_all([DEV_SEED], 3, OUT / "exp10_dev.jsonl", base=20_000)
     elif cmd == "train":
         train_all(SEEDS, FT_EPOCHS)
+    elif cmd == "judge":
+        judge()
+    elif cmd == "judge_dev":
+        judge(OUT / "exp10_dev.jsonl", OUT / "exp10_aihwkit_dev.jsonl", [DEV_SEED], dev=True)
     elif cmd == "eval":
         eval_all(SEEDS, FT_EPOCHS, OUT / "exp10_eval.jsonl")
     else:
