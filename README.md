@@ -83,8 +83,48 @@ more IR drop. The best known fix for noise makes the physical-layout problem wor
   at r=0). Differences are small vs seed spread; no explanation yet.
 * k=1.5 was chosen from Experiment 0's ablation on the test set.
 
+## Experiment 2 — can one method survive both?
+
+```
+python -m experiments.exp2        # ~8 min; results/exp2.png, exp2.json, exp2.log
+```
+Protocol fixed beforehand; L1 strength chosen on a validation split (test untouched);
+physics-aware methods trained on the COMBINED hardware (σ=.05, 1% stuck, drift, r=.005)
+and evaluated also on hardware they never saw. 5 seeds x 10 chips. Test accuracy %:
+
+| scenario | clean | noise | noise+clip | +L1 | physics | physics+clip |
+|---|---|---|---|---|---|---|
+| combined (r=.005, trained-on) | 80.3 | 88.8 | 64.1 | 41.3 | 92.0 | **96.6** |
+| r=.002 (unseen) | 82.9 | 90.7 | 84.9 | 74.7 | 90.3 | 90.4 |
+| r=.01 (unseen) | 72.8 | 80.9 | 28.7 | 19.9 | **89.2** | 77.9 |
+| stuck 5% (unseen) | 49.9 | 71.3 | 60.3 | 38.1 | 67.7 | **94.1** |
+| combined + tiles of 32 | 82.4 | 90.3 | 89.7 | 69.9 | 85.8 | 69.7 |
+| combined + tiles of 16 | 81.6 | 90.0 | **91.7** | 74.9 | 85.4 | 70.8 |
+| ideal hardware (digital) | 97.6 | 93.7 | 97.7 | 96.9 | 93.9 | **63.9** |
+
+### What it says
+1. **Physics-aware training works on the hardware it was trained for**: physics+clip 96.6±0.2
+   vs 64.1 for the old best baseline (+32 points) and 88.8 for the best baseline overall.
+   This is in-distribution (same hardware model, new noise draws, test images).
+2. **It is co-designed with that hardware, and that is a cost.** physics+clip falls to 63.9 on an
+   ideal chip and to ~70 with tiling: the network learned to rely on the specific IR-drop
+   pattern. With r x2 (unseen) it drops to 77.9. physics WITHOUT clip is less peaked but the
+   most robust across mismatches (89–92 on r changes and tiling).
+3. **Tiling alone rescues the old baseline (64 -> 92) with no retraining** — but each tile
+   needs its own ADC reads, and ADCs dominate energy. Cost not modelled yet: this is not a
+   free win and must not be compared with the others on accuracy only.
+4. **Negative result: the L1 conductance penalty hurt** (41.3 vs 64.1; even the smallest λ in
+   the grid was worst). The mechanism hypothesis (lower mean G -> less IR drop) did not
+   translate into a working method; not understood.
+
+### Caveats
+Same as Exp 1 (tiny data, small net, normalised r, one device model). Plus: physics training
+uses the evaluation scenario's own hardware model — real chips will not match any simulator
+exactly, so (2) is the central risk, not a footnote. No claim of novelty: hardware-aware /
+in-situ training exists in the literature; what is ours is the measured tension and tradeoffs.
+
 ## Next
-1. Method that is robust to BOTH: candidates — physics-aware training through the solver
-   (forward uses the real IR-dropped matrix, STE backward), a penalty on total conductance
-   alongside clipping, smaller tiles. Compare on the combined scenario.
-2. CIFAR-10 / larger nets; 3. energy model incl. ADC and tile size.
+1. Domain-randomised physics training (sample r, stuck rate, tile size per chip) to keep
+   most of the peak accuracy AND survive mismatch. Test: unseen hardware, ideal chip.
+2. Energy model including ADC reads per tile, so tiling can be compared fairly.
+3. Understand why L1 failed; CIFAR-10 / larger nets.

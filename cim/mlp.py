@@ -80,7 +80,13 @@ def softmax_xent_grad(logits, y):
 
 
 def train(X, y, mode, sigma_train=0.0, clip_k=None, n_hid=64, epochs=150,
-          lr=0.01, batch=64, seed=0):
+          lr=0.01, batch=64, seed=0, l1=0.0, phys_cfg=None, refresh=5):
+    """Extra modes/options (Experiment 2):
+      l1        : L1 penalty on the weights (lowers mean conductance)
+      mode='physics': forward through the FULL simulated chip (phys_cfg:
+                  noise, faults, drift, wire resistance solved exactly); the chip
+                  is re-sampled every `refresh` steps (the solver is the slow
+                  part); backward is straight-through to the clean weights."""
     rng = np.random.default_rng(seed)
     model = MLP(X.shape[1], n_hid, int(y.max()) + 1, rng)
     m = [np.zeros_like(p) for p in model.params()]
@@ -93,6 +99,12 @@ def train(X, y, mode, sigma_train=0.0, clip_k=None, n_hid=64, epochs=150,
             xb, yb = X[idx], y[idx]
             if mode == 'clean':
                 W1, W2 = model.W1, model.W2
+            elif mode == 'physics':
+                if t % refresh == 0:   # re-sample chip; cache its DEVIATION from ideal
+                    from .nonideal import chip_weights
+                    dev = (chip_weights(model.W1, phys_cfg, rng) - model.W1,
+                           chip_weights(model.W2, phys_cfg, rng) - model.W2)
+                W1, W2 = model.W1 + dev[0], model.W2 + dev[1]
             else:  # noise injection: forward through a freshly 'programmed' chip
                 W1 = effective_weights(model.W1, sigma_train, rng)
                 W2 = effective_weights(model.W2, sigma_train, rng)
@@ -104,13 +116,16 @@ def train(X, y, mode, sigma_train=0.0, clip_k=None, n_hid=64, epochs=150,
             gz1 = ga1 * (z1 > 0)
             gW1 = X_.T @ gz1
             gb1 = gz1.sum(0)
+            if l1:
+                gW1 = gW1 + l1 * np.sign(model.W1)
+                gW2 = gW2 + l1 * np.sign(model.W2)
             grads = [gW1, gb1, gW2, gb2]
             t += 1
             for k, (p, g) in enumerate(zip(model.params(), grads)):  # Adam
                 m[k] = 0.9 * m[k] + 0.1 * g
                 v[k] = 0.999 * v[k] + 0.001 * g * g
                 p -= lr * (m[k] / (1 - 0.9 ** t)) / (np.sqrt(v[k] / (1 - 0.999 ** t)) + 1e-8)
-            if mode == 'noise_clip' and clip_k is not None:
+            if mode in ('noise_clip', 'physics') and clip_k is not None:
                 for W in (model.W1, model.W2):
                     c = clip_k * W.std()
                     np.clip(W, -c, c, out=W)

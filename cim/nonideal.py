@@ -34,6 +34,9 @@ class NonIdeal:
     nu_std: float = 0.0
     drift_comp: bool = True   # global compensation of the mean decay
     r_wire: float = 0.0       # wire segment resistance / R_on
+    tile_rows: int = 0        # >0: split each array into tiles of this many rows
+                              # (shorter bit lines; partial sums added digitally,
+                              # costs one ADC read per tile)
 
 
 def ir_drop_matrix(G, r_wire):
@@ -74,6 +77,14 @@ def ir_drop_matrix(G, r_wire):
     return g * X[cidx[-1, :], :].T                  # (N x M)
 
 
+def ir_tiled(G, r_wire, tile_rows):
+    """IR-dropped effective matrix, optionally with the rows split into tiles."""
+    if tile_rows <= 0 or tile_rows >= G.shape[0]:
+        return ir_drop_matrix(G, r_wire)
+    return np.vstack([ir_drop_matrix(G[i:i + tile_rows], r_wire)
+                      for i in range(0, G.shape[0], tile_rows)])
+
+
 def _array(G, cfg, rng):
     """One physical array through the chain: noise -> stuck -> drift."""
     G = program(G, cfg.sigma, rng)
@@ -90,8 +101,8 @@ def _array(G, cfg, rng):
 def chip_weights(W, cfg, rng):
     """Weights the simulated chip actually implements after the full chain."""
     G_pos, G_neg, s = weights_to_conductances(W)
-    A_pos = ir_drop_matrix(_array(G_pos, cfg, rng), cfg.r_wire)
-    A_neg = ir_drop_matrix(_array(G_neg, cfg, rng), cfg.r_wire)
+    A_pos = ir_tiled(_array(G_pos, cfg, rng), cfg.r_wire, cfg.tile_rows)
+    A_neg = ir_tiled(_array(G_neg, cfg, rng), cfg.r_wire, cfg.tile_rows)
     We = s * (A_pos - A_neg) / G_MAX
     if cfg.drift_ratio != 1.0 and cfg.drift_comp:
         We = We * cfg.drift_ratio ** cfg.nu_mean

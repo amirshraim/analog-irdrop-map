@@ -1,0 +1,52 @@
+  val l1=0.0001  digital 96.4  combined 43.7
+  val l1=0.0003  digital 96.0  combined 38.8
+  val l1=0.001   digital 95.2  combined 31.5
+  val l1=0.003   digital 84.9  combined 16.5
+  val l1=0.01    digital 9.9  combined 9.9
+chosen lambda = 0.0001   (7s)
+  trained clean seed 0  (7s)
+  trained clean seed 1  (7s)
+  trained clean seed 2  (8s)
+  trained clean seed 3  (8s)
+  trained clean seed 4  (8s)
+  trained noise seed 0  (9s)
+  trained noise seed 1  (9s)
+  trained noise seed 2  (10s)
+  trained noise seed 3  (10s)
+  trained noise seed 4  (11s)
+  trained noise+clip seed 0  (11s)
+  trained noise+clip seed 1  (12s)
+  trained noise+clip seed 2  (12s)
+  trained noise+clip seed 3  (13s)
+  trained noise+clip seed 4  (14s)
+  trained noise+clip+L1 seed 0  (14s)
+  trained noise+clip+L1 seed 1  (15s)
+  trained noise+clip+L1 seed 2  (15s)
+  trained noise+clip+L1 seed 3  (16s)
+  trained noise+clip+L1 seed 4  (17s)
+  trained physics seed 0  (75s)
+  trained physics seed 1  (75s)
+  trained physics seed 2  (134s)
+  trained physics seed 3  (136s)
+  trained physics seed 4  (193s)
+  trained physics+clip seed 0  (199s)
+  trained physics+clip seed 1  (248s)
+  trained physics+clip seed 2  (258s)
+  trained physics+clip seed 3  (306s)
+  trained physics+clip seed 4  (317s)
+  evaluated 'combined (r=.005)'  (346s)
+  evaluated 'r=.002 (unseen)'  (376s)
+  evaluated 'r=.01 (unseen)'  (404s)
+  evaluated 'stuck 5% (unseen)'  (433s)
+  evaluated 'combined + tiles of 32'  (448s)
+  evaluated 'combined + tiles of 16'  (459s)
+
+Digital (ideal hardware) test accuracy %: {'clean': np.float64(97.6), 'noise': np.float64(93.7), 'noise+clip': np.float64(97.7), 'noise+clip+L1': np.float64(96.9), 'physics': np.float64(93.9), 'physics+clip': np.float64(63.9)}
+
+scenario                              clean            noise       noise+clip    noise+clip+L1          physics     physics+clip
+combined (r=.005)                80.3±3.1        88.8±1.5        64.1±3.5        41.3±15.7       92.0±1.1        96.6±0.2 
+r=.002 (unseen)                  82.9±4.3        90.7±1.0        84.9±0.8        74.7±4.8        90.3±1.1        90.4±1.0 
+r=.01 (unseen)                   72.8±3.5        80.9±1.8        28.7±2.6        19.9±8.0        89.2±2.1        77.9±2.8 
+stuck 5% (unseen)                49.9±5.5        71.3±3.5        60.3±3.2        38.1±13.7       67.7±2.5        94.1±0.5 
+combined + tiles of 32           82.4±4.1        90.3±0.4        89.7±2.3        69.9±4.2        85.8±3.0        69.7±5.1 
+combined + tiles of 16           81.6±4.2        90.0±0.3        91.7±1.8        74.9±3.6        85.4±2.5        70.8±2.8 

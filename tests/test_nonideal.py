@@ -81,6 +81,33 @@ def test_defaults_are_ideal_and_backward_compatible():
     assert np.allclose(a, b), "sigma-only chain must reproduce Experiment 0 exactly"
 
 
+def test_tiling():
+    from cim.nonideal import ir_tiled
+    rng = np.random.default_rng(4)
+    G = rng.random((32, 8))
+    assert np.allclose(ir_tiled(G, 0.01, 0), ir_drop_matrix(G, 0.01))
+    assert np.allclose(ir_tiled(G, 0.01, 32), ir_drop_matrix(G, 0.01))
+    assert np.allclose(ir_tiled(G, 1e-9, 8), G, atol=1e-6)
+    U = np.ones((32, 8))
+    full = ir_tiled(U, 0.02, 0).sum(1)
+    half = ir_tiled(U, 0.02, 16).sum(1)
+    quarter = ir_tiled(U, 0.02, 8).sum(1)
+    assert np.all(half > full) and np.all(quarter > half), "shorter bit lines lose less current"
+    assert np.allclose(ir_tiled(G, 0.01, 8)[:8], ir_drop_matrix(G[:8], 0.01)), "tiles are independent"
+
+
+def test_physics_training_plumbing():
+    """With an ideal chip config, 'physics' training must equal 'clean' training."""
+    from cim.mlp import train
+    from cim.data import load
+    Xtr, _, ytr, _ = load()
+    a = train(Xtr, ytr, 'clean', epochs=3, seed=0)
+    b = train(Xtr, ytr, 'physics', phys_cfg=NonIdeal(), epochs=3, seed=0)
+    assert np.allclose(a.W1, b.W1) and np.allclose(a.W2, b.W2)
+    c = train(Xtr, ytr, 'clean', epochs=3, seed=0, l1=1e-3)
+    assert np.abs(c.W1).sum() < np.abs(a.W1).sum(), "l1 must shrink weights"
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
