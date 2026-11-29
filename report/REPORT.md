@@ -12,23 +12,24 @@ network can be trained to work across a whole *family* of chips without per-chip
 by drawing a new random chip (random hardware *parameters*, not only random noise draws)
 during training: domain randomisation (DR) over a chip family. We built a numpy simulator
 whose IR-drop solver matches ngspice to 5e-8 and whose phase-change-memory (PCM) model is a
-transcription of IBM aihwkit's model fitted to measured devices, and ran four pre-registered
-confirmatory experiments (Exp 5-8) on Fashion-MNIST with a 196x64 crossbar layer, at wire
+transcription of IBM aihwkit's model fitted to measured devices, and ran five pre-registered
+confirmatory experiments (Exp 5-9) on Fashion-MNIST with a 196x64 crossbar layer, at wire
 resistances anchored to published values.
 
 Results. (1) Family training alone loses accuracy on good chips and does not beat a simple
-noise-injection baseline once both are given a label-free per-column recalibration (Exp 5-6,
-negative). (2) With per-column recalibration only, family training with a gain-map
-straight-through gradient and recalibration inside training gives the best worst-case
-accuracy across the family: 71.6% vs 62.2% for the best baseline (Exp 7, paired over 5 seeds;
-replicated in Exp 8, see Section 6.4). (3) A cheap row x column digital gain calibration
-(read the array with one-hot inputs, fit A_ij ~ r_i c_j G_ij) recovers most of the IR-drop
-loss for *every* method, and then family training adds nothing measurable over the baseline
-(Exp 7 H3: -0.7 points, 95% CI [-1.8, 0.4]; Exp 8 in Section 6.4). So the main finding is a
-trade: **family training and row x column calibration are substitutes**. If a chip can be
-read row by row once after programming, a standard noise-trained network plus calibration
-is as good as our family-trained one; if it cannot, family training is the better choice.
-We report the negative results with the same weight as the positive ones.
+noise-injection baseline once both get a label-free per-column recalibration (Exp 5-6,
+negative). (2) With per-column recalibration, family training with a gain-map
+straight-through gradient and recalibration inside training has the best worst-case
+accuracy across the family: +9.4 points (Exp 7) and +6.4 [3.4, 9.4] (Exp 8, pre-registered
+replication on new seeds). (3) A row x column digital gain calibration (one-hot reads, fit
+A_ij ≈ r_i c_j G_ij) recovers most IR-drop loss for every method, and with it the standard
+network is slightly better than ours (Exp 8: -2.7 [-4.5, -0.9]). (4) But that calibration
+must shrink the signal to correct weak rows. With read noise at the level of an ideal 8-bit
+ADC (Exp 9), it collapses (77.9 -> 28.0 worst-case) and family training with only per-column
+recalibration is the best combination: +6.7 [2.1, 11.4] over the baseline with its best
+calibration. At three times that noise, no method holds up at the highest wire resistance.
+Main finding: **family training and calibration are substitutes, and the read chain decides
+which one wins.** Negative results are reported with the same weight as positive ones.
 
 ## 1. Question
 
@@ -63,7 +64,7 @@ search result, not a proof (keyword search, one paper could not be fetched).
 ## 3. Simulator and its validation
 
 * **Crossbar** (`cim/crossbar.py`): differential pair G+/G- per weight, G in [0, G_MAX=1],
-  layer scale from max|W|. ADC/DAC quantisation exists (Exp 0, 4) but is OFF in Exp 5-8.
+  layer scale from max|W|. ADC/DAC quantisation exists (Exp 0, 4) but is OFF in Exp 5-8; Exp 9 adds read-chain noise (Section 6.5).
 * **Wire resistance** (`cim/nonideal.py: ir_drop_matrix`): every row and column wire
   segment is a resistor r (in units of 1/G_MAX); Kirchhoff's current law is solved exactly as
   a sparse linear system. Because the network is linear, driving one row at a time gives the
@@ -129,7 +130,7 @@ Per-chip steps at deployment (no labels, no weight re-writing, no gradient):
 * Each experiment states its hypotheses and thresholds in the script docstring BEFORE the
   confirmatory run. Design choices were made on development runs (seed 100, 3 epochs), which
   are not reported as results. Each confirmatory run uses seeds never used before
-  (Exp 5: 0-2, Exp 6: 10-12, Exp 7: 20-24, Exp 8: 30-34).
+  (Exp 5: 0-2, Exp 6: 10-12, Exp 7: 20-24, Exp 8: 30-34, Exp 9: 40-44).
 * Every model is scored on 5 simulated chips per scenario. In Exp 7-8 all protocols
   (plain / recal / SC+recal) are scored on the *same* physical chip (saved RNG state), so
   differences are paired. Statistics: per-seed paired differences, mean and 95% CI
@@ -204,28 +205,124 @@ Findings:
 ### 6.4 Experiment 8: least-squares calibration, replication (seeds 30-34)
 `python -m experiments.exp8` - `results/exp8.log`, `results/exp8.json`.
 
-EXP8_RESULTS
+Same design as Exp 7, but SC uses the least-squares estimator. Note on the run: the first
+launch was stopped during evaluation, before any result was looked at, because the Exp 9
+development run exposed a NaN bug in that estimator (a column holding a single stuck device
+in the 4-row remainder tile got a factor of 0 or 37). It was fixed with a regression test
+(`tests/test_calibration.py`), and the trained models were re-evaluated unchanged.
+
+Worst in-family accuracy (%, mean of 5 seeds):
+
+| protocol | clean | noise+clip | noise+clip+RT | DR+clip+gain+RT |
+|---|---|---|---|---|
+| plain | 18.6 | 23.1 | 23.2 | 14.1 |
+| recal | 26.3 | 62.7 | 64.7 | **71.1** |
+| SC+recal | 27.2 | 78.0 | **79.2** | 76.5 |
+
+| hypothesis | result |
+|---|---|
+| H1 the LS fit is harmless at r 1e-5: SC+recal >= recal - 0.5 for every method | **TRUE** (all four within +0.6 / -0.1) |
+| H2 DR within 5 of its own ideal chip on every in-family scenario (SC+recal) | **FALSE**: 5.9 at r 2e-3 (all others <= 2.1) |
+| H3 (predicted negative) DR does NOT beat noise+clip+RT on worst-in-family under SC+recal | **TRUE**, and stronger than predicted: DR is *worse*, -2.70 [-4.54, -0.86] |
+| H4 replication: under recal only, DR worst >= noise+clip+RT worst + 5, CI > 0 | **TRUE**: +6.39 [3.36, 9.42] |
+| H5 unseen PCM at r 2e-3 within 5 of own ideal chip, both methods (SC+recal) | **FALSE**: noise+clip+RT 4.2, DR 6.0 |
+
+The LS estimator removes the Exp 7 harm at low r (H1), and the two Exp 7 findings
+replicate on new seeds: family training wins by ~6 points when only per-column
+recalibration is available (H4), and loses by ~3 points when a noise-free row x column
+calibration is available (H3).
+
+### 6.5 Experiment 9: the same calibrations through a noisy read chain (seeds 40-44)
+`python -m experiments.exp9` - `results/exp9.log`, `results/exp9.json`, figure `results/exp9.png`
+(`python -m experiments.plot_exp9`).
+
+**Why this experiment.** SC divides each input row by its fitted gain r_i. Measured on the
+196x64 layer (LS fit, clipped random weights): r_i spans 0.12-0.79 at r = 7.5e-4,
+0.023-0.61 at r = 2e-3 and 0.005-0.46 at r = 4e-3. A DAC cannot amplify a row beyond full
+scale, so the only buildable form attenuates the strong rows to the weakest
+(s_i = r_min/r_i <= 1) and multiplies back digitally after the ADC, which also multiplies
+the read noise. Exp 5-8 had a noise-free read chain and could not see this.
+
+**Read-chain model** (same for every method, on the same chips): additive Gaussian noise on
+each analog column read (per tile) with std η x RMS of the ideal column output; G+ and G-
+are read separately for SC (their column gains differ); SC is fitted from noisy one-hot reads
+averaged 32 times; recal is fitted on noisy outputs. η = 1% is about the quantisation noise
+of an ideal 8-bit ADC with a ±4 RMS range (8 / (2^8 √12) = 0.9%); η = 3% about 6.3 bits.
+Third protocol SCmed: attenuate only rows stronger than the median gain (less signal loss,
+weak rows left partly uncorrected). At η = 0 the code reproduces Exp 8's SC exactly
+(`python -m experiments.exp9 --check`, relative difference < 1e-14).
+
+![Exp 9](../results/exp9.png)
+
+Worst in-family accuracy (%, mean of 5 seeds; nRT = noise+clip+RT, DR = DR+clip+gain+RT):
+
+| read noise η | nRT recal | nRT SC (exact) | nRT SCmed | **DR recal** | DR SC (exact) |
+|---|---|---|---|---|---|
+| 0 | 60.9 | **77.9** | 74.7 | 72.8 | 75.1 |
+| 1% | 59.3 | 28.0 | 60.9 | **67.6** | 17.4 |
+| 3% | **50.0** | 11.2 | 31.6 | 48.2 | 10.4 |
+
+| hypothesis (written after a development run, before this run) | result |
+|---|---|
+| H1 noise kills exact SC: nRT SC worst at η 1% <= its value at η 0 - 10 | **TRUE**: 77.9 -> 28.0 |
+| H2 SC stops paying at η 1%: best SC variant <= recal + 2 (nRT) | **TRUE**: 60.9 vs 59.3 |
+| H3a at η 1%, DR with recal only >= nRT with its BEST protocol (SCmed) | **TRUE**: +6.74 |
+| H3b same, 95% CI excluding 0 | **TRUE**: [2.13, 11.35] |
+| H4 DR's recal-only advantage over nRT recal shrinks with η | **TRUE**: +11.9 [8.2, 15.5] -> +8.3 [5.8, 10.9] -> -1.8 [-5.1, 1.4] |
+
+Per scenario at η = 1% (recal only), DR vs nRT: r 7.5e-4 77.9 vs 70.8; r 2e-3 67.6 vs
+59.3; stuck 5% 76.3 vs 69.6; unseen PCM at r 2e-3 68.2 vs 59.2; r 4e-3 (2x the family
+maximum) 51.3 vs 47.1. With tiles of 64 rows, exact SC survives η = 1% (80.2), because the
+row gains within a short tile are much closer to each other.
 
 ## 7. Discussion: what we learned
 
-EXP8_DISCUSSION
+1. **Family training and calibration are substitutes, and which one wins depends on the
+   read chain.** With a perfect read chain and a full row x column calibration, a standard
+   noise-trained network is best (Exp 8 H3: family training is 2.7 points worse). With only
+   a per-column recalibration, family training is best by 6-12 points (Exp 7, 8, 9). With a
+   read chain about as quiet as an ideal 8-bit ADC (η = 1%), the row x column calibration
+   loses most of its value, because correcting weak rows means shrinking the signal, and
+   family training with only per-column recalibration becomes the best combination tested,
+   +6.7 points [2.1, 11.4] over the baseline with its best calibration (Exp 9 H3).
+2. **There is a limit no method passes.** At η = 3% and r = 2e-3 every method drops to about
+   50% worst-case (from ~82% on an ideal chip), and family training's advantage is gone
+   (H4). There, the remedy is physical: shorter tiles (with 64-row tiles every method keeps 72-78%)
+   or lower-resistance wires.
+3. **Recommended recipe** for a 196-row array with r up to 2e-3 and a read chain near
+   8-bit quality: train once with chip-family randomisation (`mode="physics"`,
+   `phys_cfg=sample_family`, `clip_k=1.5`, `ste="gain"`, `recal_train=True`), then per chip
+   run 256 unlabeled images for the per-column recalibration. No labels, no re-writing of
+   weights, no per-chip training. Cost on an ideal chip vs the best baseline: about 1 point
+   (82.4 vs 83.4 in Exp 8). Where the read chain is much quieter than 1%, use row x column
+   calibration instead (with either network).
+4. **Not explained yet.** Why family training's advantage disappears at η = 3% (it falls
+   slightly below the baseline). One possible reason is that it learns to use rows that the
+   wires attenuate, whose signal is the first to drown in read noise; this was not tested.
+5. **What did not work** (kept on record): family training without calibration on good
+   chips (Exp 5 H2, Exp 6 H2), family training as a replacement for a one-chip specialist
+   on that chip (Exp 5 H3), log-space separable fitting at low r (Exp 7), extrapolation to
+   2x the trained wire resistance (Exp 7 H5; Exp 3), and calibration-free robustness at
+   η = 3% (Exp 9).
 
 ## 8. Limitations (read before quoting any number)
 
 * **Simulation only.** The IR-drop solver is exact for the circuit we model and the PCM model
-  is IBM's fit to measured devices, but no physical chip was measured by us. Peripheral
-  circuits (DAC/ADC) are ideal in Exp 5-8; input-range limits are not modelled, and the 1/r_i
-  input scaling of SC needs DAC headroom (r_i ≥ ~0.5 at r 2e-3 means up to ~2x).
-* **Calibration reads are noise-free** except for PCM read noise; a real one-hot read goes
-  through an ADC. SC costs one read per row (196 per array) once after programming, plus one
-  digital multiplier per row and per column at inference. Drift over time would need
-  re-calibration; we tested PCM at one day only.
+  is IBM's fit to measured devices, but no physical chip was measured by us.
+* **Read chain.** Exp 5-8 use a noise-free read chain. Exp 9 adds a simple model (Gaussian
+  noise referred to the column, a fixed fraction of the ideal signal RMS); real chains have
+  ADC nonlinearity, offsets and signal-dependent noise, and DAC quantisation of inputs is
+  not modelled. The η values are anchored only by ADC arithmetic, not by a measured chip.
+* SC costs one read per row (196 per array, x32 repeats in Exp 9) once after programming,
+  separate G+ / G- reads, and a digital multiplier per row and per column. Drift over time
+  would need re-calibration; PCM was tested at one day only.
 * **Small network and task**: 196-64-10 MLP on pooled Fashion-MNIST, ~86% for an ideal
   digital model. Larger arrays (512-1024 rows) increase IR drop roughly with r x rows;
   convolutional networks and transformers are untested.
 * **Linear devices**, no read-voltage nonlinearity, no temperature, no device-to-device
   variation of wire resistance along a chip.
-* **3-5 seeds** per experiment; CIs are t-intervals over seeds with 4 d.o.f.
+* **3-5 seeds** per experiment; CIs are t-intervals over seeds with 4 d.o.f. No correction
+  for multiple hypotheses; each experiment pre-registers 4-6.
 * Hyper-parameters (clip 1.5, σ 0.15) inherited from Exp 0, chosen there on a test set.
 * The novelty statement is bounded by what we could read (Section 2).
 
@@ -233,7 +330,9 @@ EXP8_DISCUSSION
 
 1. Measure the trade on hardware: a small published crossbar dataset with one-hot reads
    would test whether A ≈ r_i c_j G holds on real chips.
-2. Add DAC/ADC limits and calibration-read noise; scale to 512-row arrays and a CNN.
+2. Model the read chain in more detail (ADC nonlinearity, DAC quantisation), test
+   calibration by re-programming conductances (Rossetti et al.) under the same noise, and
+   scale to 512-row arrays and a CNN.
 3. The two "forgotten" directions from the gap map, both directly linked to what we found:
    **cellular neural networks** (local wiring only, so IR drop is avoided by architecture
    rather than corrected), and **on-chip learning** (the chip adapts itself, which would
@@ -248,7 +347,9 @@ python -m experiments.exp5   # ~35 min on 4 cores
 python -m experiments.exp6   # ~45 min
 python -m experiments.exp7   # ~40 min
 python -m experiments.exp8   # ~40 min
+python -m experiments.exp9   # ~35 min (python -m experiments.exp9 --check first)
 ```
+Trained models of Exp 8-9 are cached in /tmp, so an interrupted run repeats only evaluation.
 
 ## References (all checked on a live page; details in research/literature.md and novelty.md)
 
