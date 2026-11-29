@@ -1,0 +1,188 @@
+"""
+Experiment 10 -- does the Exp 9 result hold on a larger network and harder data?
+ResNet-20 (0.27 M weights, 21 analog crossbar layers, up to 576 rows) on CIFAR-10.
+
+What carries over UNCHANGED from Exp 9: the chip family (experiments.exp6.sample_family), the
+scenarios (Exp 6 in-family list + measured-PCM model after 1 day + r 4e-3), the device chain,
+the exact IR-drop solver (now with the adjoint trick, cim.irfast, tested equal), the read
+chain (Gaussian read noise eta x RMS per column read), and the three calibration protocols
+(recal; SC+recal; SCmed+recal), cim.cnn.fold_layer tested equal to Exp 9's ChipLayer.
+What is new: the network and data; fine-tuning from one shared digital network
+(cim.train_cnn); BatchNorm-in-training as the CNN form of recalibration-in-training; and an
+INDEPENDENT second simulator: IBM aihwkit 1.2.0 (its StandardHWATrainingPreset inference
+chain, its own PCM model, its own IR-drop model, 8-bit DAC/ADC, output noise), which we did
+not write.
+
+Steps:
+  python -m experiments.exp10 pretrain   # digital ResNet-20, seed 0, 60 epochs (~1 h)
+  python -m experiments.exp10 dev        # development run, seed 100 (NOT reported as results)
+  python -m experiments.exp10 train      # confirmatory fine-tunes, seeds 50-54
+  python -m experiments.exp10 eval       # our simulator  -> results/exp10_eval.jsonl
+  python -m experiments.exp10 aihwkit    # aihwkit       -> results/exp10_aihwkit.jsonl
+  python -m experiments.exp10 judge      # statistics + pre-registered hypotheses
+"""
+import sys
+import zlib
+import json
+import time
+import copy
+import dataclasses
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+import numpy as np
+import torch
+
+OUT = Path(__file__).resolve().parent.parent / "results"
+CACHE = Path.home() / ".cache" / "veqic" / "exp10"
+SEEDS = [50, 51, 52, 53, 54]
+DEV_SEED = 100
+PRE_EPOCHS = 60
+FT_EPOCHS = 10
+FT_LR = 0.01
+REFRESH = 50
+CHIPS = 3
+N_TEST = 2000
+ETAS = (0.0, 0.01, 0.03)
+PROTOCOLS = ("recal", "SC+recal", "SCmed+recal")
+T_CRIT = 2.776   # two-sided 95% t, 4 degrees of freedom (5 seeds)
+
+METHODS = {
+    "clean": dict(method="clean"),
+    "noise+clip": dict(method="noise+clip", sigma_train=0.15, clip_k=1.5),
+    "DR+clip+gain": dict(method="DR+clip+gain", clip_k=1.5),
+}
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def scenarios():
+    from experiments.exp6 import IN_FAMILY, PCM, var
+    return {**IN_FAMILY, **PCM, "r 4e-3 (2x max) *": var(r_wire=4e-3)}
+
+
+def data():
+    from cim.data import load_cifar10
+    return load_cifar10()
+
+
+# ---------------------------------------------------------------- training
+def pretrain():
+    from cim import cnn, train_cnn
+    torch.set_num_threads(4)
+    Xtr, Xte, ytr, yte = data()
+    CACHE.mkdir(parents=True, exist_ok=True)
+    model = cnn.ResNet20()
+    train_cnn.run(model, Xtr, ytr, PRE_EPOCHS, 0.1, seed=0, method="clean", log=log)
+    acc = cnn.accuracy(model, torch.from_numpy(Xte), torch.from_numpy(yte))
+    torch.save(model.state_dict(), CACHE / "pretrained.pt")
+    log(f"pretrained digital test accuracy {100 * acc:.2f}")
+    (OUT / "exp10_pretrain.json").write_text(json.dumps({"test_acc": acc, "epochs": PRE_EPOCHS}))
+
+
+def finetune(job):
+    name, seed, epochs, kw = job
+    f = CACHE / f"{name}_{seed}_{epochs}.pt"
+    if f.exists():
+        return name, seed, 0.0
+    from cim import cnn, train_cnn
+    from experiments.exp6 import sample_family
+    torch.set_num_threads(1)
+    Xtr, _, ytr, _ = data()
+    model = cnn.ResNet20()
+    model.load_state_dict(torch.load(CACHE / "pretrained.pt"))
+    t = time.time()
+    train_cnn.run(model, Xtr, ytr, epochs, FT_LR, seed=seed, family=sample_family,
+                  refresh=REFRESH, log=log, **kw)
+    torch.save(model.state_dict(), f)
+    return name, seed, time.time() - t
+
+
+def train_all(seeds, epochs, methods=METHODS):
+    jobs = [(n, s, epochs, kw) for s in seeds for n, kw in methods.items()]
+    jobs.sort(key=lambda j: j[0] != "DR+clip+gain")       # slowest first
+    with ProcessPoolExecutor(4) as ex:
+        for n, s, dt in ex.map(finetune, jobs):
+            log(f"  fine-tuned {n} seed {s} in {dt:.0f}s")
+
+
+# ---------------------------------------------------------------- our simulator
+def load_model(name, seed, epochs):
+    from cim import cnn
+    m = cnn.ResNet20()
+    m.load_state_dict(torch.load(CACHE / f"{name}_{seed}_{epochs}.pt"))
+    m.eval()
+    return m
+
+
+def eval_job(job):
+    """One (method, seed, scenario): CHIPS chips x ETAS x PROTOCOLS accuracies."""
+    name, seed, epochs, sc, base, out = job
+    from cim import cnn
+    torch.set_num_threads(1)
+    cfg = scenarios()[sc]
+    Xtr, Xte, _, yte = data()
+    Xc = torch.from_numpy(Xtr[np.random.default_rng(900 + seed).choice(len(Xtr), 256, replace=False)])
+    te = np.random.default_rng(1).choice(len(Xte), N_TEST, replace=False)   # same for all
+    Xt, yt = torch.from_numpy(Xte[te]), torch.from_numpy(yte[te])
+    model = load_model(name, seed, epochs)
+    saved = copy.deepcopy(model.state_dict())
+    with torch.no_grad():
+        z = model(Xc)
+    ref = (z.mean(0), z.std(0))
+    rms = cnn.tile_rms(model, Xc, cfg.tile_rows)
+    layers = model.analog()
+    rng = np.random.default_rng(base + 1000 * seed + zlib.crc32(sc.encode()) % 997)
+    res = {f"{e}|{p}": [] for e in ETAS for p in PROTOCOLS}
+    for _ in range(CHIPS):
+        raws = [cnn.raw_layer(m.matrix(), cfg, rng) for m in layers]
+        for e in ETAS:
+            for p in PROTOCOLS:
+                nrng = np.random.default_rng(rng.integers(1 << 62))
+                torch.manual_seed(int(rng.integers(1 << 31)))
+                for m, raw, r in zip(layers, raws, rms):
+                    Wf, std = cnn.fold_layer(raw, cnn.tiles_of(raw["A"][0].shape[0], cfg.tile_rows),
+                                             r, e, p, nrng)
+                    m.w_chip = m.from_matrix(Wf)
+                    m.n_std = torch.as_tensor(std, dtype=torch.float32)
+                    m.mode = "chip"
+                aff = cnn.recalibrate(model, Xc, ref)
+                res[f"{e}|{p}"].append(cnn.accuracy(model, Xt, yt, aff))
+                model.load_state_dict(saved)
+    rec = dict(method=name, seed=seed, scenario=sc, acc={k: float(np.mean(v)) for k, v in res.items()},
+               chips={k: v for k, v in res.items()})
+    with open(out, "a") as fh:
+        fh.write(json.dumps(rec) + "\n")
+    return rec
+
+
+def eval_all(seeds, epochs, out, base=10_000, methods=METHODS):
+    done = set()
+    if out.exists():
+        for line in out.read_text().splitlines():
+            r = json.loads(line)
+            done.add((r["method"], r["seed"], r["scenario"]))
+    jobs = [(n, s, epochs, sc, base, out) for sc in scenarios() for n in methods for s in seeds
+            if (n, s, sc) not in done]
+    t0 = time.time()
+    with ProcessPoolExecutor(4) as ex:
+        for k, r in enumerate(ex.map(eval_job, jobs)):
+            log(f"  [{k + 1}/{len(jobs)}] {r['method']:>13} s{r['seed']} {r['scenario']:<26} "
+                + " ".join(f"{v * 100:5.1f}" for v in r["acc"].values()) + f"  ({time.time() - t0:.0f}s)")
+
+
+# ---------------------------------------------------------------- entry
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "pretrain":
+        pretrain()
+    elif cmd == "dev":
+        train_all([DEV_SEED], 3)
+        eval_all([DEV_SEED], 3, OUT / "exp10_dev.jsonl", base=20_000)
+    elif cmd == "train":
+        train_all(SEEDS, FT_EPOCHS)
+    elif cmd == "eval":
+        eval_all(SEEDS, FT_EPOCHS, OUT / "exp10_eval.jsonl")
+    else:
+        print(__doc__)
