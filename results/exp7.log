@@ -1,0 +1,145 @@
+  trained DR+clip+gain+RT seed 20 in 518s (520s)
+  trained DR+clip+gain+RT seed 21 in 522s (524s)
+  trained DR+clip+gain+RT seed 22 in 528s (529s)
+  trained DR+clip+gain+RT seed 23 in 513s (529s)
+  trained DR+clip+gain+RT seed 24 in 492s (1007s)
+  trained noise+clip+RT seed 20 in 22s (1007s)
+  trained noise+clip+RT seed 21 in 21s (1007s)
+  trained noise+clip+RT seed 22 in 21s (1007s)
+  trained noise+clip+RT seed 23 in 22s (1007s)
+  trained noise+clip+RT seed 24 in 20s (1007s)
+  trained noise+clip seed 20 in 13s (1007s)
+  trained noise+clip seed 21 in 14s (1007s)
+  trained noise+clip seed 22 in 13s (1007s)
+  trained noise+clip seed 23 in 14s (1007s)
+  trained noise+clip seed 24 in 13s (1007s)
+  trained clean seed 20 in 7s (1007s)
+  trained clean seed 21 in 6s (1007s)
+  trained clean seed 22 in 7s (1007s)
+  trained clean seed 23 in 7s (1007s)
+  trained clean seed 24 in 7s (1007s)
+  evaluated (2281s)
+
+[plain] scenario                              clean       noise+clip    noise+clip+RT  DR+clip+gain+RT
+ideal chip                               86.0±0.7        81.6±1.3        83.2±1.2        82.0±0.8 
+r 1e-5 (PCM-like)                        29.3±4.9        80.9±1.2        81.1±0.5        80.1±1.0 
+r 6.7e-5 (Zhang&Hu)                      29.5±4.9        80.1±1.2        78.5±0.8        77.2±2.1 
+r 7.5e-4 (aihwkit)                       29.8±4.3        40.8±0.9        37.8±2.7        27.9±4.2 
+r 2e-3 (Lee, high)                       28.3±3.8        28.2±2.9        25.5±4.3        15.8±2.6 
+stuck 5%                                 16.4±2.5        39.9±1.6        37.4±3.1        27.7±5.4 
+tiles 64 @ r 2e-3                        30.7±4.0        57.7±4.1        50.6±5.9        44.4±4.1 
+PCM 1 day, r 1e-05 *                     27.3±4.2        81.0±1.1        81.5±0.8        80.2±0.6 
+PCM 1 day, r 6.7e-05 *                   27.5±4.2        79.6±1.0        77.1±1.4        75.7±1.6 
+PCM 1 day, r 0.00075 *                   28.3±4.2        36.1±2.0        32.2±4.1        21.5±3.4 
+PCM 1 day, r 0.002 *                     27.0±3.3        25.3±3.7        22.7±3.9        13.0±3.1 
+r 4e-3 (2x max) *                        26.1±3.4        18.2±6.6        21.8±2.6        12.1±2.7 
+stuck 10% *                              13.1±2.1        37.9±1.4        36.2±4.3        26.0±5.0 
+sigma .2 *                               13.8±1.6        37.3±2.1        33.3±3.2        23.8±3.4 
+
+[recal] scenario                              clean       noise+clip    noise+clip+RT  DR+clip+gain+RT
+ideal chip                               86.0±0.7        81.6±1.3        83.2±1.2        82.0±0.8 
+r 1e-5 (PCM-like)                        47.9±4.3        81.0±1.4        82.4±0.9        81.6±0.9 
+r 6.7e-5 (Zhang&Hu)                      47.9±4.2        80.7±1.4        82.1±1.0        81.8±0.7 
+r 7.5e-4 (aihwkit)                       46.7±4.0        71.6±1.1        72.3±2.0        78.5±0.9 
+r 2e-3 (Lee, high)                       43.2±3.8        60.7±1.2        62.2±3.5        71.6±0.9 
+stuck 5%                                 21.6±1.1        70.2±0.9        71.0±1.9        77.0±0.8 
+tiles 64 @ r 2e-3                        48.8±4.3        78.7±1.7        79.1±1.4        80.0±0.5 
+PCM 1 day, r 1e-05 *                     46.6±3.9        81.1±1.3        82.7±1.0        81.6±0.6 
+PCM 1 day, r 6.7e-05 *                   46.7±4.0        80.7±1.3        82.3±1.1        82.0±0.5 
+PCM 1 day, r 0.00075 *                   46.1±3.6        71.5±0.8        72.0±2.2        78.7±0.8 
+PCM 1 day, r 0.002 *                     44.3±3.4        60.3±0.9        61.9±3.4        71.9±0.7 
+r 4e-3 (2x max) *                        39.2±3.3        51.7±2.3        54.0±3.1        61.9±3.0 
+stuck 10% *                              16.0±1.2        67.8±1.6        68.8±1.4        74.7±0.6 
+sigma .2 *                               17.5±2.3        69.3±0.7        70.7±1.4        76.6±0.7 
+
+[SC+recal] scenario                              clean       noise+clip    noise+clip+RT  DR+clip+gain+RT
+ideal chip                               86.0±0.7        81.6±1.3        83.2±1.2        82.0±0.8 
+r 1e-5 (PCM-like)                        25.6±4.5        78.1±1.3        78.4±2.3        78.4±0.9 
+r 6.7e-5 (Zhang&Hu)                      18.9±3.2        79.3±1.8        80.3±0.8        80.0±0.6 
+r 7.5e-4 (aihwkit)                       25.3±4.1        79.6±1.6        81.3±0.6        80.6±0.6 
+r 2e-3 (Lee, high)                       29.7±4.1        76.7±1.7        78.5±1.4        78.2±0.7 
+stuck 5%                                 15.1±2.3        76.5±1.9        78.2±0.9        76.8±1.0 
+tiles 64 @ r 2e-3                        24.4±4.1        80.1±1.5        81.7±0.9        80.9±0.8 
+PCM 1 day, r 1e-05 *                     45.0±4.7        78.4±1.3        78.7±1.2        78.8±0.7 
+PCM 1 day, r 6.7e-05 *                   42.9±5.2        79.8±1.3        80.8±0.7        80.2±0.3 
+PCM 1 day, r 0.00075 *                   44.4±5.9        79.8±1.4        81.3±0.7        80.6±0.4 
+PCM 1 day, r 0.002 *                     46.2±5.5        76.7±1.9        78.4±1.7        78.0±0.9 
+r 4e-3 (2x max) *                        33.1±3.7        69.4±1.7        70.8±3.1        69.3±2.0 
+stuck 10% *                              13.2±1.5        71.1±2.4        71.1±2.5        70.1±3.0 
+sigma .2 *                                9.8±1.1        76.7±1.7        77.9±0.9        76.6±0.8 
+
+{
+ "H1_diff_ci": [
+  4.19497142857143,
+  2.667253685829234,
+  5.722689171313625
+ ],
+ "H2_gaps_to_ideal": {
+  "ideal chip": 0.0,
+  "r 1e-5 (PCM-like)": 3.528000000000006,
+  "r 6.7e-5 (Zhang&Hu)": 1.93719999999999,
+  "r 7.5e-4 (aihwkit)": 1.353200000000001,
+  "r 2e-3 (Lee, high)": 3.793999999999997,
+  "stuck 5%": 5.183599999999998,
+  "tiles 64 @ r 2e-3": 1.1171999999999969
+ },
+ "H3_diff_ci": [
+  -0.6892000000000025,
+  -1.8044593042182864,
+  0.4260593042182814
+ ],
+ "H4_pcm_means": [
+  79.3959,
+  79.7904
+ ],
+ "H5_diff_ci": [
+  -1.500800000000001,
+  -6.141813273216675,
+  3.1402132732166734
+ ],
+ "H6_ideal": [
+  81.976,
+  85.99799999999999
+ ],
+ "worst_in": {
+  "plain": {
+   "clean": 16.4296,
+   "noise+clip": 28.187599999999996,
+   "noise+clip+RT": 25.540000000000003,
+   "DR+clip+gain+RT": 15.7908
+  },
+  "recal": {
+   "clean": 21.603999999999996,
+   "noise+clip": 60.670399999999994,
+   "noise+clip+RT": 62.1588,
+   "DR+clip+gain+RT": 71.57719999999999
+  },
+  "SC+recal": {
+   "clean": 14.7984,
+   "noise+clip": 75.95840000000001,
+   "noise+clip+RT": 77.3144,
+   "DR+clip+gain+RT": 76.62519999999999
+  }
+ },
+ "mean_in": {
+  "plain": {
+   "clean": 35.72508571428572,
+   "noise+clip": 58.45668571428571,
+   "noise+clip+RT": 56.304571428571435,
+   "DR+clip+gain+RT": 50.7244
+  },
+  "recal": {
+   "clean": 48.87097142857143,
+   "noise+clip": 74.91845714285714,
+   "noise+clip+RT": 76.03794285714285,
+   "DR+clip+gain+RT": 78.92468571428572
+  },
+  "SC+recal": {
+   "clean": 32.13314285714286,
+   "noise+clip": 78.83502857142858,
+   "noise+clip+RT": 80.23291428571429,
+   "DR+clip+gain+RT": 79.55982857142857
+  }
+ }
+}
+{"H1": true, "H2": true, "H3": false, "H4": true, "H5": false, "H6": true}
