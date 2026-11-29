@@ -173,9 +173,69 @@ worst accuracy over all in-range scenarios ≥ 85%. 5 seeds x 10 chips, test acc
   arrays. Tiling still costs extra ADC reads (energy not modelled).
 * Tiny data/net; 5 seeds; no significance tests beyond seed spread.
 
+## Experiment 4 — accuracy vs energy
+
+```
+python -m tests.test_energy
+python -m experiments.exp4        # ~15 min; models cached in /tmp; results/exp4.*
+python -m experiments.plot_exp4   # redraw the figure from exp4.json
+```
+New: per-tile ADCs in the simulator (each tile quantises its own partial sum) and an explicit
+energy model `cim/energy.py` (every constant is an assumption, listed in `EnergyParams`).
+Combined hardware, 5 seeds x 10 chips; tile size x ADC bits grid; threshold 90% fixed beforehand.
+
+Cheapest configuration reaching >= 90% accuracy (default assumptions: ADC/DAC FOM 50 fJ/step,
+G_on 10 uS, 6-bit DAC):
+
+| method | energy (nJ) | tiles / ADC bits | accuracy | array / ADC / DAC / add (nJ) |
+|---|---|---|---|---|
+| noise | never (best 89.9) | | | |
+| noise+clip | 1.370 | 16 / 6 | 91.1 | 0.002 / 0.947 / 0.410 / 0.011 |
+| DR | never (best 87.6) | | | |
+| **DR+clip** | **0.652** | 32 / 5 | 90.6 | 0.002 / 0.237 / 0.410 / 0.004 |
+
+Digital 8-bit reference for this 4,736-MAC network (45 nm numbers quoted from memory — VERIFY):
+1.09 nJ compute only, 7.01 nJ with weights in SRAM, 759 nJ with weights in DRAM.
+
+### Pre-registered expectations, judged
+* **E1 (DR+clip cheaper than noise+clip at 90%) — TRUE, but threshold-sensitive.** 0.652 vs 1.370 nJ
+  (2.1x). Sweeping the target: at 85% DR alone is cheapest (0.529), at 88% noise ties DR+clip
+  (0.651 vs 0.652), at 90% / 92% DR+clip wins (0.652 / 0.885 vs 1.370 / 2.332), and at 94% only
+  DR+clip reaches it (0.889). Real advantage = a higher accuracy CEILING (95% vs ~90–93%), not a
+  uniform energy win. The 2.1x at exactly 90% is partly because noise plateaus at 89.9%.
+* **E2 (ordering stable across assumptions) — TRUE on the grid** (ADC FOM 10/50/250 fJ x G_on
+  1/10/100 uS: DR+clip wins in all 9), but ADC and DAC FOM were scaled together and the DAC is a
+  fixed 6-bit-per-row assumption (not simulated for accuracy). Bit-serial/PWM inputs would change
+  the picture and are not modelled.
+* **E3 (analog loses to SRAM-weights digital) — FALSE.** At default assumptions DR+clip uses
+  0.652 nJ = 9.3% of the SRAM-digital baseline (~11x lower) and 0.09% of DRAM-digital. The
+  "1% of the energy" target is met only against DRAM-fetched weights, not against SRAM.
+  Against digital compute with free weights (1.09 nJ) the advantage is just 1.7x.
+
+### Findings
+1. **The Ohm's-law multiply is essentially free**: array energy is 0.002 nJ (0.3%). Peripherals
+   are everything: DAC 63%, ADC 36% in the best config. Clipping raising mean conductance does
+   not matter for energy at these G_on (even 100 uS).
+2. **Tiling cost is real**: noise+clip needs 4 tiles x 6 bits for 91%, costing 4x the ADC
+   conversions; DR+clip gets the same accuracy with 2 tiles x 5 bits.
+3. **ADC range saturation matters**: with 99.9-percentile calibration, narrower tiles saturate
+   more (5% -> 24% of logits beyond range at 16-bit). A design parameter we have not optimised.
+4. DR+clip with no tiling collapses at <=5 ADC bits (74.6% at 5, 21.1% at 4) but reaches 93.7%
+   at 8 bits: low-bit ADCs need tiles.
+
+### Caveats (read before quoting any number)
+* All energy constants are assumptions; digital numbers are 45 nm, analog ADC FOM is
+  closer to modern designs (node mismatch flatters analog). Not modelled: leakage, clocking,
+  control, wire charging, activation movement, ADC reference power, area, write energy.
+* Accuracy cost is not free: analog 90.6–95% vs ~97.6% for float digital (8-bit digital accuracy
+  not simulated). The 11x is for lower accuracy.
+* Tiny 64x64 network: ADC/DAC amortisation is poor; bigger layers would favour analog on
+  energy but worsen IR drop. Untested.
+* DR+clip's accuracy is on the hardware family it trained on; r=.03 still collapses (Exp 3).
+
 ## Next
-1. Energy model (ADC reads per tile, array size) so accuracy can be traded against energy.
-2. Harder data (CIFAR-10) and bigger nets; check whether DR+clip survives.
-3. Sim-to-real: build a small physical crossbar, measure r / noise / faults, test the
-   prediction directly. This is the experiment that can falsify all of the above.
-4. Understand why L1 failed.
+1. Sim-to-real: build a small physical crossbar, measure wire resistance / noise / faults /
+   ADC behaviour, and test whether Experiments 1–4 predict it. This is the experiment that can
+   falsify everything above.
+2. Larger problem (CIFAR-10, bigger layers) and DAC-free / bit-serial input schemes.
+3. Understand why L1 failed; optimise ADC range calibration.

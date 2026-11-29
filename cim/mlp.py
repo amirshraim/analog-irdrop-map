@@ -29,29 +29,45 @@ class MLP:
         return [self.W1, self.b1, self.W2, self.b2]
 
     # ---- forward -------------------------------------------------------
-    def forward(self, X, W1=None, W2=None, adc_bits=None):
+    def _adc_matmul(self, x, W, layer, bits, tile_rows):
+        """x @ W read through ADCs. With tile_rows > 0 the rows are split into
+        tiles; EACH tile has its own ADC (own calibrated range) and the digitised
+        partial sums are added digitally -- this is what tiling really costs."""
+        n = W.shape[0]
+        if tile_rows <= 0 or tile_rows >= n:
+            return adc(x @ W, bits, self.adc_range[layer])
+        out = 0.0
+        for k, i in enumerate(range(0, n, tile_rows)):
+            out = out + adc(x[:, i:i + tile_rows] @ W[i:i + tile_rows], bits,
+                            self.tile_ranges[(layer, tile_rows)][k])
+        return out
+
+    def forward(self, X, W1=None, W2=None, adc_bits=None, tile_rows=0):
         """Forward pass. W1/W2 default to the clean weights; pass the 'chip'
         weights to simulate hardware. Returns logits and cache for backprop."""
         W1 = self.W1 if W1 is None else W1
         W2 = self.W2 if W2 is None else W2
-        z1 = X @ W1
-        if adc_bits is not None:
-            z1 = adc(z1, adc_bits, self.adc_range[0])
+        z1 = X @ W1 if adc_bits is None else self._adc_matmul(X, W1, 0, adc_bits, tile_rows)
         z1 = z1 + self.b1
         a1 = np.maximum(z1, 0)
-        z2 = a1 @ W2
-        if adc_bits is not None:
-            z2 = adc(z2, adc_bits, self.adc_range[1])
+        z2 = a1 @ W2 if adc_bits is None else self._adc_matmul(a1, W2, 1, adc_bits, tile_rows)
         z2 = z2 + self.b2
         return z2, (X, z1, a1, W1, W2)
 
-    def calibrate(self, X, pct=99.9):
-        """Choose ADC input ranges from the ideal (noise-free) activations."""
+    def calibrate(self, X, pct=99.9, tile_sizes=(8, 16, 32)):
+        """Choose ADC input ranges from the ideal (noise-free) activations:
+        one range per layer, and one per tile for each tile size."""
         z1 = X @ self.W1
         a1 = np.maximum(z1 + self.b1, 0)
         z2 = a1 @ self.W2
         self.adc_range = (np.percentile(np.abs(z1), pct),
                           np.percentile(np.abs(z2), pct))
+        self.tile_ranges = {}
+        for t in tile_sizes:
+            for layer, (x, W) in enumerate(((X, self.W1), (a1, self.W2))):
+                self.tile_ranges[(layer, t)] = [
+                    np.percentile(np.abs(x[:, i:i + t] @ W[i:i + t]), pct)
+                    for i in range(0, W.shape[0], t)]
 
     # ---- evaluation ----------------------------------------------------
     def accuracy_on_chip(self, X, y, sigma, adc_bits, rng, cfg=None):
@@ -65,7 +81,8 @@ class MLP:
             from .nonideal import chip_weights
             W1 = chip_weights(self.W1, cfg, rng)
             W2 = chip_weights(self.W2, cfg, rng)
-        logits, _ = self.forward(X, W1, W2, adc_bits)
+        tiles = cfg.tile_rows if cfg is not None else 0
+        logits, _ = self.forward(X, W1, W2, adc_bits, tiles)
         return float(np.mean(np.argmax(logits, 1) == y))
 
 

@@ -125,6 +125,27 @@ def test_multiplicative_noise_and_sampler():
         "r_wire must be log-uniform"
 
 
+def test_per_tile_adc():
+    from cim.mlp import train
+    from cim.data import load
+    Xtr, Xte, ytr, yte = load()
+    m = train(Xtr, ytr, 'clean', epochs=40, seed=0)
+    base, _ = m.forward(Xte)
+    for t in (8, 16, 32):                      # no ADC: tiling is exact, just regrouping
+        assert np.allclose(m.forward(Xte, tile_rows=t)[0], base)
+    # Quantisation only: widen every ADC range x10 so nothing saturates. (With the
+    # normal 99.9-percentile calibration ~5-24% of logits DO saturate on test data;
+    # that is a real design effect, kept out of this quantisation check.)
+    m.adc_range = tuple(10 * r for r in m.adc_range)
+    m.tile_ranges = {k: [10 * r for r in v] for k, v in m.tile_ranges.items()}
+    for t in (0, 8, 16, 32):
+        hi, _ = m.forward(Xte, adc_bits=16, tile_rows=t)    # 16-bit per-tile ADC ~ lossless
+        assert np.abs(hi - base).max() < 5e-2, (t, np.abs(hi - base).max())
+    errs = [np.abs(m.forward(Xte, adc_bits=b, tile_rows=16)[0] - base).mean() for b in (3, 5, 8)]
+    assert errs[0] > errs[1] > errs[2], errs                # fewer bits -> more error
+    assert len(m.tile_ranges[(0, 16)]) == 4 and len(m.tile_ranges[(1, 32)]) == 2
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
