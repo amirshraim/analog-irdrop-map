@@ -54,10 +54,17 @@ class MLP:
                           np.percentile(np.abs(z2), pct))
 
     # ---- evaluation ----------------------------------------------------
-    def accuracy_on_chip(self, X, y, sigma, adc_bits, rng):
-        """Program this network onto one simulated chip, measure accuracy."""
-        W1 = effective_weights(self.W1, sigma, rng)
-        W2 = effective_weights(self.W2, sigma, rng)
+    def accuracy_on_chip(self, X, y, sigma, adc_bits, rng, cfg=None):
+        """Program this network onto one simulated chip, measure accuracy.
+        cfg (cim.nonideal.NonIdeal) enables the full chain (faults, drift,
+        wire resistance); otherwise only programming noise `sigma`."""
+        if cfg is None:
+            W1 = effective_weights(self.W1, sigma, rng)
+            W2 = effective_weights(self.W2, sigma, rng)
+        else:
+            from .nonideal import chip_weights
+            W1 = chip_weights(self.W1, cfg, rng)
+            W2 = chip_weights(self.W2, cfg, rng)
         logits, _ = self.forward(X, W1, W2, adc_bits)
         return float(np.mean(np.argmax(logits, 1) == y))
 

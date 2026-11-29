@@ -1,0 +1,88 @@
+"""Physics checks for wire resistance, stuck faults and drift.
+Run:  python -m tests.test_nonideal"""
+import numpy as np
+from cim.crossbar import effective_weights
+from cim.nonideal import NonIdeal, ir_drop_matrix, chip_weights, _array
+
+
+def test_ir_single_cell_analytic():
+    """1x1: driver wire + device + ground wire in series -> I = 1/(2r + 1/G)."""
+    for G, r in [(1.0, 0.01), (0.3, 0.05), (0.05, 0.2)]:
+        A = ir_drop_matrix(np.array([[G]]), r)[0, 0]
+        assert abs(A - 1 / (2 * r + 1 / G)) < 1e-12, (A, G, r)
+
+
+def test_ir_matches_hand_written_kcl_1x2():
+    """1x2 array: write the 4 KCL equations by hand and compare to the solver."""
+    G1, G2, r = 0.7, 0.4, 0.03
+    g = 1 / r
+    # unknowns: r1, r2, c1, c2 ; source = 1 V on the row
+    M = np.array([
+        [g + g + G1, -g, -G1, 0],
+        [-g, g + G2, 0, -G2],
+        [-G1, 0, G1 + g, 0],
+        [0, -G2, 0, G2 + g]])
+    rhs = np.array([g, 0, 0, 0])
+    r1, r2, c1, c2 = np.linalg.solve(M, rhs)
+    A = ir_drop_matrix(np.array([[G1, G2]]), r)
+    assert np.allclose(A, [[g * c1, g * c2]], atol=1e-12)
+
+
+def test_ir_limits_and_geometry():
+    rng = np.random.default_rng(0)
+    G = rng.random((16, 12))
+    e6 = np.abs(ir_drop_matrix(G, 1e-6) - G).max()
+    e8 = np.abs(ir_drop_matrix(G, 1e-8) - G).max()
+    assert e8 < 1e-5, "r -> 0 must give G"
+    assert 80 < e6 / e8 < 120, "first-order regime: error is linear in r"
+    A = ir_drop_matrix(G, 0.02)
+    # NOT true element-wise: sneak paths can give a G=0 cell a positive current.
+    # What IS a theorem (Rayleigh monotonicity): extra wire resistance can only
+    # reduce the TOTAL current a row source delivers.
+    assert np.all(A >= 0)
+    assert np.all(A.sum(1) <= G.sum(1) + 1e-12), "total current per row can only drop"
+    S = np.ones((4, 4)); S[0, 3] = 0.0
+    assert ir_drop_matrix(S, 0.05)[0, 3] > 0.01, "sneak path: G=0 cell still conducts"
+    U = np.ones((16, 12))                       # uniform array: look at geometry
+    R = ir_drop_matrix(U, 0.02) / U
+    assert R[0, -1] < R[-1, 0], "far from driver (right) AND far from ground (top) hurts most"
+    assert R[-1, 0] == R.max(), "cell next to driver and ground is least attenuated"
+
+
+def test_stuck_fraction():
+    rng = np.random.default_rng(1)
+    G = np.full((1000, 1000), 0.5)
+    out = _array(G, NonIdeal(stuck=0.1), rng)
+    assert abs((out == 0.0).mean() - 0.05) < 0.002
+    assert abs((out == 1.0).mean() - 0.05) < 0.002
+    assert abs((out == 0.5).mean() - 0.90) < 0.002
+
+
+def test_drift():
+    rng = np.random.default_rng(2)
+    W = rng.standard_normal((30, 20))
+    ratio, nu = 1e4, 0.05
+    assert np.allclose(chip_weights(W, NonIdeal(drift_ratio=ratio, nu_mean=nu), rng), W), \
+        "uniform drift fully removed by global compensation"
+    raw = chip_weights(W, NonIdeal(drift_ratio=ratio, nu_mean=nu, drift_comp=False), rng)
+    assert np.allclose(raw, W * ratio ** (-nu)), "uncompensated: everything shrinks by ratio^-nu"
+    G = np.full((500, 500), 0.5)
+    out = _array(G, NonIdeal(drift_ratio=ratio, nu_mean=nu, nu_std=0.01), rng)
+    assert abs(np.log(out / G).std() / (0.01 * np.log(ratio)) - 1) < 0.02, \
+        "spread of log-decay must equal nu_std * ln(ratio)"
+
+
+def test_defaults_are_ideal_and_backward_compatible():
+    rng = np.random.default_rng(3)
+    W = rng.standard_normal((20, 10))
+    assert np.allclose(chip_weights(W, NonIdeal(), rng), W)
+    a = effective_weights(W, 0.1, np.random.default_rng(7))
+    b = chip_weights(W, NonIdeal(sigma=0.1), np.random.default_rng(7))
+    assert np.allclose(a, b), "sigma-only chain must reproduce Experiment 0 exactly"
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("PASS", name)
