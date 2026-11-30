@@ -1,4 +1,4 @@
-\begin{thebibliography}{22}
+\begin{thebibliography}{23}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -46,20 +46,46 @@ Malte~J. Rasch, Charles Mackin, Manuel Le~Gallo, An~Chen, Andrea Fasoli,
 \newblock \emph{Nature Communications}, 14:\penalty0 5282, 2023.
 \newblock \doi{10.1038/s41467-023-40770-4}.
 
-\bibitem[Tobin et~al.(2017)Tobin, Fong, Ray, Schneider, Zaremba, and
-  Abbeel]{tobin2017}
-Josh Tobin, Rachel Fong, Alex Ray, Jonas Schneider, Wojciech Zaremba, and
-  Pieter Abbeel.
-\newblock Domain randomization for transferring deep neural networks from
-  simulation to the real world.
-\newblock In \emph{IEEE/RSJ International Conference on Intelligent Robots and
-  Systems (IROS)}, pages 23--30, 2017.
-\newblock \doi{10.1109/IROS.2017.8202133}.
+\bibitem[Joksas et~al.(2022)Joksas, Wang, Barmpatsalos, Ng, Kenyon,
+  Constantinides, and Mehonic]{joksas2022}
+Dovydas Joksas, Erwei Wang, Nikolaos Barmpatsalos, Wing~H. Ng, Anthony~J.
+  Kenyon, George~A. Constantinides, and Adnan Mehonic.
+\newblock Nonideality-aware training for accurate and robust low-power
+  memristive neural networks.
+\newblock \emph{Advanced Science}, 9\penalty0 (17):\penalty0 2105784, 2022.
+\newblock \doi{10.1002/advs.202105784}.
 
-\bibitem[{The ngspice project}(2024)]{ngspice}
-{The ngspice project}.
-\newblock ngspice, open-source mixed-signal circuit simulator, version 42.
-\newblock \url{https://ngspice.sourceforge.io}, 2024.
+\bibitem[Drolet et~al.(2023)Drolet, Dawant, Yon, Mouny, Valdenaire,
+  Arias~Zapata, Gliech, Wood, Ecoffey, Alibart, Beilliard, and
+  Drouin]{drolet2023}
+Philippe Drolet, Rapha{\"e}l Dawant, Victor Yon, Pierre-Antoine Mouny, Matthieu
+  Valdenaire, Javier Arias~Zapata, Pierre Gliech, Sean U.~N. Wood, Serge
+  Ecoffey, Fabien Alibart, Yann Beilliard, and Dominique Drouin.
+\newblock Hardware-aware training techniques for improving robustness of
+  ex-situ neural network transfer onto passive {TiO2} {ReRAM} crossbars.
+\newblock \emph{arXiv preprint arXiv:2305.18495}, 2023.
+
+\bibitem[B{\"u}chel et~al.(2025)B{\"u}chel, Chalas, Acampa, Chen, Fagbohungbe,
+  Tsai, El~Maghraoui, Le~Gallo, Rahimi, and Sebastian]{buchel2025}
+Julian B{\"u}chel, Iason Chalas, Giovanni Acampa, An~Chen, Omobayode
+  Fagbohungbe, Sidney Tsai, Kaoutar El~Maghraoui, Manuel Le~Gallo, Abbas
+  Rahimi, and Abu Sebastian.
+\newblock Analog foundation models.
+\newblock \emph{arXiv preprint arXiv:2505.09663}, 2025.
+
+\bibitem[Lee et~al.(2023)Lee, Fouda, Lee, Eltawil, and Kurdahi]{lee2023}
+Sugil Lee, Mohammed~E. Fouda, Jongeun Lee, Ahmed~M. Eltawil, and Fadi Kurdahi.
+\newblock Offline training-based mitigation of {IR} drop for {ReRAM}-based deep
+  neural network accelerators.
+\newblock \emph{IEEE Transactions on Computer-Aided Design of Integrated
+  Circuits and Systems}, 42\penalty0 (2):\penalty0 521--532, 2023.
+\newblock \doi{10.1109/TCAD.2022.3177002}.
+
+\bibitem[Zhang and Hu(2019)]{zhang2019}
+Fan Zhang and Miao Hu.
+\newblock Mitigate parasitic resistance in resistive crossbar-based
+  convolutional neural networks.
+\newblock \emph{arXiv preprint arXiv:1912.08716}, 2019.
 
 \bibitem[Rasch et~al.(2021)Rasch, Moreda, Gokmen, Le~Gallo, Carta, Goldberg,
   El~Maghraoui, Sebastian, and Narayanan]{rasch2021aihwkit}
@@ -80,14 +106,6 @@ S.~R. Nandakumar, Irem Boybat, Vinay Joshi, Christophe Piveteau, Manuel
   and Systems (ICECS)}, pages 727--730, 2019.
 \newblock \doi{10.1109/ICECS46596.2019.8964852}.
 
-\bibitem[B{\"u}chel et~al.(2025)B{\"u}chel, Chalas, Acampa, Chen, Fagbohungbe,
-  Tsai, El~Maghraoui, Le~Gallo, Rahimi, and Sebastian]{buchel2025}
-Julian B{\"u}chel, Iason Chalas, Giovanni Acampa, An~Chen, Omobayode
-  Fagbohungbe, Sidney Tsai, Kaoutar El~Maghraoui, Manuel Le~Gallo, Abbas
-  Rahimi, and Abu Sebastian.
-\newblock Analog foundation models.
-\newblock \emph{arXiv preprint arXiv:2505.09663}, 2025.
-
 \bibitem[Chen(2013)]{chen2013}
 An~Chen.
 \newblock A comprehensive crossbar array model with solutions for line
@@ -95,20 +113,6 @@ An~Chen.
 \newblock \emph{IEEE Transactions on Electron Devices}, 60\penalty0
   (4):\penalty0 1318--1326, 2013.
 \newblock \doi{10.1109/TED.2013.2246791}.
-
-\bibitem[Lee et~al.(2023)Lee, Fouda, Lee, Eltawil, and Kurdahi]{lee2023}
-Sugil Lee, Mohammed~E. Fouda, Jongeun Lee, Ahmed~M. Eltawil, and Fadi Kurdahi.
-\newblock Offline training-based mitigation of {IR} drop for {ReRAM}-based deep
-  neural network accelerators.
-\newblock \emph{IEEE Transactions on Computer-Aided Design of Integrated
-  Circuits and Systems}, 42\penalty0 (2):\penalty0 521--532, 2023.
-\newblock \doi{10.1109/TCAD.2022.3177002}.
-
-\bibitem[Zhang and Hu(2019)]{zhang2019}
-Fan Zhang and Miao Hu.
-\newblock Mitigate parasitic resistance in resistive crossbar-based
-  convolutional neural networks.
-\newblock \emph{arXiv preprint arXiv:1912.08716}, 2019.
 
 \bibitem[Lepri et~al.(2022)Lepri, Baldo, Mannocci, Glukhov, Milo, and
   Ielmini]{lepri2022}
@@ -159,6 +163,11 @@ S.~Ricci, P.~Mannocci, M.~Porzani, D.~Bridarolli, F.~Carletti, M.~Farronato,
 Yanghao Li, Naiyan Wang, Jianping Shi, Jiaying Liu, and Xiaodi Hou.
 \newblock Revisiting batch normalization for practical domain adaptation.
 \newblock \emph{arXiv preprint arXiv:1603.04779}, 2016.
+
+\bibitem[{The ngspice project}(2024)]{ngspice}
+{The ngspice project}.
+\newblock ngspice, open-source mixed-signal circuit simulator, version 42.
+\newblock \url{https://ngspice.sourceforge.io}, 2024.
 
 \bibitem[Xiao et~al.(2017)Xiao, Rasul, and Vollgraf]{xiao2017}
 Han Xiao, Kashif Rasul, and Roland Vollgraf.
