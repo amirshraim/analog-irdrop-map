@@ -127,3 +127,34 @@ and Q2:
    parameter ranges.
 
 If that residual is negligible at realistic parameters, this candidate fails too.
+
+### Third candidate: outcome of the Q1/Q2 check (same day)
+
+**The check settles it by theory, not by a number.** A crossbar of resistors is a linear
+network, so its nodal equations K u = B v give outputs that are linear in the drive vector v,
+by superposition.
+* **PWM inputs.** In each time slot of a PWM input the network is the same. The integrated
+  charge is therefore x A: the same effective matrix A as amplitude-encoded inputs. Time
+  slicing adds nothing.
+* **Driver and input-wire resistance.** These add resistors to the same network, so they also
+  fold into A.
+* **What this means.** Every resistive IR-drop effect that NeuRRAM and IBM describe is a
+  per-chip effective matrix. Our Exp 8-14 already handle it, with row x column calibration
+  (SC) or chip-family training, and the design map in k already tells when that matters.
+
+The "nonlinear" part reported by IBM comes from transistors and amplifiers, not resistors:
+* the select transistor's V_DS ("apparent weight G − βG²"),
+* the OTA offset that depends on current,
+* driver transistors.
+
+Modelling those needs foundry transistor models (IBM used 14 nm foundry models in Spectre).
+We do not have them and cannot check against them. That breaks our "everything verifiable"
+rule.
+
+**Decision: fail.**
+* The resistive part fails Q2: the fix already exists, including in our own work.
+* The transistor part cannot be verified with public data.
+
+The NeuRRAM measured gap remains a fact worth citing in the paper's discussion. It is a real
+chip where IR drop on drivers and input wires dominates the residual error, at the ~40 µS,
+256-row, multi-core operating point.
