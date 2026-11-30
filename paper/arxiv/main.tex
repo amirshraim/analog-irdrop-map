@@ -98,7 +98,10 @@ at least to Chen~\cite{chen2013}. Lee et al.~\cite{lee2023} and Zhang and Hu~\ci
 or map networks against the IR drop of one fixed chip. Lepri et al.~\cite{lepri2022} correct IR
 drop per column in the digital domain. Rossetti et al.~\cite{rossetti2026} show that the IR
 distortion has a row-by-column structure and correct it in closed form by re-programming; this is
-the closest prior work to our row-by-column calibration. WAGONN~\cite{victor2024} reduces the impact
+the closest prior work to our row-by-column calibration. Gao et al.~\cite{gao2022} show that a linear network model
+is sufficient for IR-drop calibration and pre-compensate the programmed conductances exactly
+(``de-embedding''), with peripheral scaling against dynamic-range overflow, on a chip running
+MNIST. WAGONN~\cite{victor2024} reduces the impact
 of interconnect resistance without retraining. Crafton et al.~\cite{crafton2022} measure IR drop on
 a 40\,nm RRAM chip, and Ricci et al.~\cite{ricci2026} give design guidelines for device conductance
 versus array size in measured passive RRAM crossbars. \emph{Calibration without labels.} Our
@@ -439,6 +442,11 @@ for speed, signal level or density, with a fixed array height and without per-ro
         partly assumed. The conclusion for today's chips would change only if their real wire
         resistance were at least five times larger than assumed (without row calibration), or
         forty times larger (with it).
+  \item \emph{Baselines not tested.} Exact IR-drop de-embedding by re-programming the
+        conductances~\cite{gao2022,rossetti2026} and chip-in-the-loop fine-tuning~\cite{wan2022}
+        were not compared. Both need per-chip knowledge (wire resistance or chip measurements)
+        and re-programming or retraining, unlike the label-free methods compared here, but at
+        strong IR drop they may well be the better choice when that knowledge is available.
   \item \emph{Crossbar wires only.} Resistances of drivers, input lines and peripheral circuits,
         and transistor effects, are not modelled. Real chips can therefore sit at a larger
         effective $k$ than Table~\ref{tab:r} gives (Section~\ref{sec:relevance}).
