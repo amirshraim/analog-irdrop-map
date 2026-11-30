@@ -20,3 +20,43 @@ Our distinctive asset is an exact, ngspice-validated network-scale circuit model
 pre-registered multi-seed evaluation, which already overturned one widely used approximation
 (aihwkit ir_drop at strong IR drop). Candidates are ranked in the next section after reading
 full texts.
+
+## Full texts read (2026-11-30)
+* **Temperature: arXiv 2609.15527.** The platform is BrainScaleS-2, a CMOS analog chip, not an
+  NVM crossbar. Degradation is mostly systematic. Hardware-in-the-loop training and
+  calibration at the operating temperature work best. NVM temperature-aware training already
+  exists: ThRIve (arXiv 2607.17091, LoRA), HR3AM (ISLPED 2019), a 2022 review (arXiv
+  2212.13707), and a patent (US 2024/0095528). Crowded.
+* **Rossetti et al. 2026 (open-access copy from iris.polito.it).** The 64x64 hardware DFT
+  NRMSE of 17.51% includes device variability, programming error and read noise. Their data
+  are "available from the corresponding author on request", so measured array data would
+  need a request to the authors. That is outward contact and is not done here.
+* **Karfakis & Gupta (UCLA), arXiv 2611.08693.**
+  * Method: retraining-free deployment via input centring plus analog-aware Hadamard
+    rotations.
+  * Hardware model: 512x512 arrays, aihwkit simulator, PCM and CMO-ReRAM, 1 day, 4/6/8-bit
+    ADC.
+  * IR drop: judged negligible with *aihwkit's* IR model (25 µS, default wire).
+  * Explicitly untested (their Appendix, "Calibration and refresh"): "Because the rotations
+    make this [drift] gain nearly uniform across the arrays of a layer ... and make the
+    computation on the arrays itself more robust to drift, we expect them to assist drift
+    compensation without online reads. We did not test this."
+
+## Decision: next line = drift compensation WITHOUT online reads, on today's PCM chips
+* **Why this one.**
+  * It is a problem today's chips have: PCM drift, at today's k.
+  * It is the agreed end goal: one programmed network, no per-chip or per-time calibration.
+  * The idea's own authors state it as an open, untested question, so it is not a duplicate
+    of their work.
+  * Our simulator already has the measured-PCM drift model and GDC.
+* **Exp 15 (pre-registered before running).**
+  * Network: ResNet-20 / CIFAR-10.
+  * Deployment variants: digital network without retraining, noise+clip HWA, and DR, each
+    with and without centring + Hadamard rotations.
+  * Drift compensation: online GDC (probe reads), offline nominal-drift scaling (no reads),
+    and none.
+  * Read ages: 1 h, 1 day, 1 week, 1 month, 1 year.
+  * Read chain: 8-bit ADC (Exp 14 model).
+  * Chip: today's parameters (k ≈ 0.005).
+* **Main question.** Does "rotations + offline compensation" match "online GDC" across read
+  ages?

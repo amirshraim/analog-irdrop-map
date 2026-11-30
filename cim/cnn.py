@@ -105,6 +105,9 @@ class AConv(nn.Conv2d, _Analog):
     def forward(self, x):
         if self.mode == "chipq":
             return self.adc_sum(lambda w: F.conv2d(x, w, None, self.stride, self.padding))
+        if self.mode == "rot":
+            from .rotate import rot_forward
+            return rot_forward(self, x, lambda a, w: F.conv2d(a, w, None, self.stride, self.padding))
         return self.add_noise(F.conv2d(x, self.eff_weight(), None, self.stride, self.padding))
 
 
@@ -116,6 +119,9 @@ class ALinear(nn.Linear, _Analog):
     def forward(self, x):
         if self.mode == "chipq":
             return self.adc_sum(lambda w: F.linear(x, w)) + self.bias
+        if self.mode == "rot":
+            from .rotate import rot_forward
+            return rot_forward(self, x, lambda a, w: F.linear(a, w)) + self.bias
         return self.add_noise(F.linear(x, self.eff_weight())) + self.bias   # bias is digital
 
 
