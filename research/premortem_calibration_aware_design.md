@@ -62,3 +62,46 @@ fails.
 
 Then, with pre-registered hypotheses, Exp 16: ResNet-20 accuracy against N and LRS, compared
 with Ricci's 3% rule.
+
+## Update, same day: scaled nodes put real crossbars inside our method's region
+Source: "Comparative Evaluation of Memory Technologies for Synaptic Crossbar Arrays", Part 1
+(arXiv 2307.04261) and Part 2 (arXiv 2408.05857), full texts read. These are 7 nm
+design-space studies with physics-based device models and COMSOL interconnect models.
+
+**7 nm parameters** (Part 1, Table I and text):
+* Cu M1-M3 wire with scaled liner: **182 Ω/µm at 7 nm, against 3.3 Ω/µm at 45 nm** (over 50x),
+  citing Chen et al. DRC 2021.
+* Via 56 Ω, driver 500 Ω.
+* ReRAM (Al:HfOx compact model) with R_on,min = 20 kΩ, i.e. G_max = 50 µS. The I-V is a sinh
+  with V0 = 0.35 V, read at 0.25 V.
+* The ReRAM 1T1R cell height is 1.5 gate pitches.
+
+**What this means for k.** I assume a gate pitch of 54-57 nm; this is my assumption, the paper
+gives no value. A cell then spans about 81-86 nm, i.e. about 15 Ω of wire per cell, so
+**r ≈ 15 Ω × 50 µS ≈ 7.5e-4**. That gives **k ≈ 0.05, 0.10, 0.19, 0.38 for 64-, 128-, 256- and
+512-row arrays.**
+* This is exactly the region where our Exp 13 map shows effects.
+* With per-column recalibration only, family training wins from k ≈ 0.05.
+* Row x column calibration holds the baseline only up to about k ≈ 0.1.
+* Family training wins at k ≥ 0.4.
+
+**Network-level evidence in Part 2.** It reports, without any calibration or HWA training,
+that ReRAM ResNet-20 on CIFAR-10 at 7 nm loses 10.5 and 27.5 points against FeFET at 128x128
+and 256x256. It uses partial wordline activation (PWA: only a few rows on per cycle) to
+recover. PWA multiplies the number of ADC cycles.
+
+## Revised pre-mortem
+* **Q1, real at published parameters: yes, strongly.** At the 7 nm node, k = 0.05-0.4 and
+  ResNet-20 loses 10-27 points (Part 2).
+* **Q2, simpler fix:** PWA works but costs (rows / PWA)x more ADC conversions and cycles.
+  Calibration and training are cheaper at inference time.
+* **Q3, novel:** Part 2 evaluates array size at 7 nm *without* calibration or HWA/family
+  training. Our map is exact and ngspice-validated and includes both.
+* **Q4, a result worth a paper:** at 7 nm parameters, full-wordline 128-256-row arrays with
+  calibration + (family) training reach within ~1 point of small arrays. That removes PWA, a
+  measurable cut in ADC conversions and latency.
+
+**Decision: PASS, conditionally on one development check** (allowed under the rule to
+quantify Q1). Build the 7 nm array model (15 Ω/cell, 500 Ω driver, 56 Ω via, G_max 50 µS, 1T1R)
+with our exact solver and check MVM error against ngspice, including the sinh I-V at 0.25 V.
+Then pre-register Exp 16.
