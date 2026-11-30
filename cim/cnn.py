@@ -68,10 +68,13 @@ class _Analog:
         return out
 
     def adc_sum(self, op):
-        """Mode 'chipq': sum over reads of scale * ADC(analog read + read noise)."""
+        """Mode 'chipq': sum over reads of scale * ADC(analog read + read noise). All reads
+        of the layer are computed in ONE op on the stacked kernels (same result, faster)."""
+        M = self.weight.shape[0]
+        Y = op(self.w_reads)
         out = 0.0
-        for k, (w, sc, sd) in enumerate(self.reads):
-            y = op(w)
+        for k, (sc, sd) in enumerate(self.read_meta):
+            y = Y[:, k * M:(k + 1) * M]
             shape = (1, -1, 1, 1) if y.dim() == 4 else (1, -1)
             if sd > 0:
                 y = y + sd * torch.randn_like(y)
@@ -269,8 +272,8 @@ def set_adc_layer(m, reads, bits):
     """Load the per-read form of a chip layer (mode 'chipq'): each read is computed
     separately, gets its read noise, is quantised by a per-column ADC with `bits` bits
     (None = ideal ADC) and full scale m.fs[k], then scaled digitally and summed."""
-    m.reads = [(m.from_matrix(R), torch.as_tensor(sc, dtype=torch.float32), float(sd))
-               for R, sc, sd in reads]
+    m.w_reads = torch.cat([m.from_matrix(R) for R, _, _ in reads], 0)
+    m.read_meta = [(torch.as_tensor(sc, dtype=torch.float32), float(sd)) for _, sc, sd in reads]
     m.bits, m.fs, m.record = bits, [None] * len(reads), False
     m.mode = "chipq"
 
