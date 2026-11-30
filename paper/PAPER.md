@@ -1,6 +1,6 @@
 # When does training across a chip family help analog in-memory computing? An exact, circuit-validated map of IR-drop compensation
 
-*Draft v1, 2026-11-30. Veqic Analog Lab. Not for public posting until approved. Every number is
+*Draft v2, 2026-11-30. Veqic Analog Lab. Not for public posting until approved. Every number is
 reproducible from `experiments/` and `results/` in this repository; section numbers of the lab
 reports are given as [EXPn].*
 
@@ -15,7 +15,7 @@ a gain-map straight-through gradient. We compare it with noise-injection + weigh
 (the standard hardware-aware recipe) under three per-chip calibrations, including a digital
 row x column calibration from one-hot reads, and with a realistic read chain. The study covers
 a 2-layer MLP on Fashion-MNIST and ResNet-20 on CIFAR-10 (20 crossbar layers, up to 576 rows),
-with 14 pre-registered confirmatory experiments, 5 seeds each and 95% confidence intervals.
+with pre-registered confirmatory experiments (Exp 5-14), 5 seeds each and 95% confidence intervals.
 
 Five findings. (1) Our adjoint Kirchhoff solver matches ngspice to 2e-7 on full 576x64 arrays.
 The IR-drop model of IBM's aihwkit 1.2.0 is accurate for weak IR drop but diverges for strong
@@ -27,7 +27,8 @@ at k ≈ 0.05, +18 to +22 at k ≈ 0.1, +43 at k ≈ 0.2. (3) With the row x col
 the standard recipe is better by about 2 points up to k ≈ 0.2. Family training wins only for
 k ≥ 0.4 on 512-row arrays: +28 [25, 32] and +45 [35, 55] points. (4) Read noise decides
 between the two, because row calibration amplifies read noise (MLP: +6.7 [2.1, 11.4] at 1%
-noise). (5) Chips built for analog AI today sit at k ≈ 0.0005-0.01, deep in the region where
+noise). An explicit per-column 8-bit ADC changes none of these comparisons by more than
+0.2 points. (5) Chips built for analog AI today sit at k ≈ 0.0005-0.01, deep in the region where
 the standard recipe suffices. There, family training costs 0.7-2 points. We report this
 negative result with the same weight as the positive one.
 
@@ -74,7 +75,10 @@ with design guidelines on conductance vs. array size).
   compensation, and a measured-PCM model transcribed from aihwkit's PCMLikeNoiseModel. The PCM
   model is never used in training.
 * **Read chain.** Gaussian noise per column read with std eta x RMS of the ideal output of
-  that tile. eta = 1% ≈ an ideal 8-bit ADC.
+  that tile. Optionally every read is simulated separately with a per-column signed 8-bit ADC,
+  range-calibrated on the unlabeled calibration images [EXP14]. Measured: 8-bit quantisation
+  alone costs 0.14 [0.07, 0.20] points less than eta = 1%, so eta = 1% is a conservative
+  stand-in for an 8-bit ADC.
 * **Independent simulator.** aihwkit 1.2.0, StandardHWATrainingPreset (8-bit I/O, PCM model,
   output noise, its own IR model) [EXP10 §3].
 
@@ -110,6 +114,7 @@ with design guidelines on conductance vs. array size).
 | Exp 11 | arrays up to 576x64 | ngspice referee; real-chip parameters | H1-H3 pass |
 | Exp 12 | ResNet-20 | family anchored to real chips | H3 pass (+14.4 low-resistance), H1/H2/H4 fail (mainstream) |
 | Exp 13 | ResNet-20 | design map over k | H2 pass, H1/H3 fail |
+| Exp 14 | ResNet-20 | explicit 8-bit ADC on the map | H1-H4 pass (map unchanged within 0.2) |
 
 ## 6. Results
 
@@ -153,7 +158,8 @@ Anchoring the family to the parameters of real chips reduces the cost on mainstr
 With the row x column calibration available, the standard recipe wins for k ≤ 0.2. Family
 training wins for k ≥ 0.4 on tall arrays. With per-column recal only, family training wins
 from k ≈ 0.05. At equal k, taller arrays favour family training, so k alone is not a complete
-predictor (pre-registered H3 failed). Real chips sit at k ≈ 0.0005-0.01: Ricci 2026
+predictor (pre-registered H3 failed). With an explicit 8-bit ADC the map is unchanged
+(Exp 14: +28.2 and +45.9 at k 0.41 and 0.82; −2.0 at k 0.005), on newly drawn chips. Real chips sit at k ≈ 0.0005-0.01: Ricci 2026
 recommends 15/5/1 µS for 32/64/128 rows at 4 Ω; NeuRRAM uses 40 µS and 256 rows.
 
 ## 7. Discussion
@@ -172,7 +178,7 @@ unavailable.
 * Wire resistance and conductance values are taken from papers. Measured array-level IR data
   with both parameters were not found.
 * Linear devices only: no I-V nonlinearity, no temperature.
-* Gaussian read noise; no ADC quantisation in our simulator.
+* ADC: quantisation only (8 bits); no ADC nonlinearity or per-column gain/offset mismatch.
 * One shared pretraining for ResNet-20.
 * aihwkit training was too slow to run on our hardware (12-17 s/step), so aihwkit was used for
   evaluation only.
@@ -181,7 +187,7 @@ unavailable.
 ## 9. Reproducibility
 
 Code, tests (`tests/test_spice.py`, `tests/test_cnn.py`), pre-registration commits, raw
-per-chip results (`results/*.jsonl`) and run commands are in the repository [EXP10-13].
+per-chip results (`results/*.jsonl`) and run commands are in the repository [EXP10-14].
 
 ## References (verified in research/ and the reports)
 
