@@ -83,28 +83,37 @@ def trained_layer():
     return G_pos
 
 
+def one(job):
+    name, G, X, r = job
+    torch.set_num_threads(1)
+    N = G.shape[0]
+    ys = spice_mvm(G, r, X)
+    yo = X @ ir_drop_matrix_fast(G, r)
+    ya = aihwkit_out(G, X, r)
+    yi = X @ G
+    e = lambda y: [float(np.linalg.norm(y[k] - ys[k]) / np.linalg.norm(ys[k])) for k in range(len(X))]
+    rec = dict(case=name, rows=N, r=r, ours=e(yo), aihwkit=e(ya), ideal=e(yi),
+               spice_over_ideal=float(np.linalg.norm(ys) / np.linalg.norm(yi)))
+    print(f"{name:<40} r={r:<7g} e(ours) {max(rec['ours']):.1e}  e(aihwkit) "
+          f"{np.median(rec['aihwkit']):.3g}  e(ideal) {np.median(rec['ideal']):.3g}  "
+          f"|y_spice|/|y_ideal| {rec['spice_over_ideal']:.3f}", flush=True)
+    return rec
+
+
 def main():
     rng = np.random.default_rng(11)
     cases = []
     for N in (256, 512, 576):
         cases.append((f"uniform {N}x64", rng.random((N, 64)) * 0.5))
     cases.append(("trained 576x64 (ResNet-20 layer, G+)", trained_layer()))
-    res = []
+    jobs = []
     for name, G in cases:
-        N = G.shape[0]
-        X = rng.random((3, N))
+        X = rng.random((3, G.shape[0]))
         for r in (7.5e-5, 7.5e-4, 2e-3):
-            ys = spice_mvm(G, r, X)
-            yo = X @ ir_drop_matrix_fast(G, r)
-            ya = aihwkit_out(G, X, r)
-            yi = X @ G
-            e = lambda y: [float(np.linalg.norm(y[k] - ys[k]) / np.linalg.norm(ys[k])) for k in range(len(X))]
-            rec = dict(case=name, rows=N, r=r, ours=e(yo), aihwkit=e(ya), ideal=e(yi),
-                       spice_over_ideal=float(np.linalg.norm(ys) / np.linalg.norm(yi)))
-            res.append(rec)
-            print(f"{name:<40} r={r:<7g} e(ours) {max(rec['ours']):.1e}  e(aihwkit) "
-                  f"{np.median(rec['aihwkit']):.3g}  e(ideal) {np.median(rec['ideal']):.3g}  "
-                  f"|y_spice|/|y_ideal| {rec['spice_over_ideal']:.3f}", flush=True)
+            jobs.append((name, G, X, r))
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(4) as ex:
+        res = list(ex.map(one, jobs))
     H = {"H1": max(max(x["ours"]) for x in res) < 1e-5,
          "H2": all(np.median(x["aihwkit"]) > 0.10 for x in res if x["rows"] >= 512 and x["r"] >= 7.5e-4),
          "H3": all(np.median(x["aihwkit"]) < np.median(x["ideal"]) for x in res if x["r"] == 7.5e-5)}
