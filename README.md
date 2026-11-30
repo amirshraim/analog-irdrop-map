@@ -259,3 +259,12 @@ calibration is better (-2.7 [-4.5, -0.9]).
    falsify everything above.
 2. Larger problem (CIFAR-10, bigger layers) and DAC-free / bit-serial input schemes.
 3. Understand why L1 failed; optimise ADC range calibration.
+
+## Experiment 10 — ResNet-20 on CIFAR-10, and an independent simulator (IBM aihwkit)
+
+Same chip family, scenarios, read chain and calibrations as Exp 9, on a 20-layer ResNet.
+In our simulator all 5 pre-registered hypotheses pass (worst chip at 1% read noise: +31.1
+points [21.5, 40.7] over noise injection + clipping); in aihwkit the advantage does not appear
+(-2.7 [-3.8, -1.5] at r 7.5e-4, pre-registered H6a FAILS), and an exploratory check shows
+aihwkit's IR-drop approximation diverges at those wire resistances. Report:
+[report/EXP10.md](report/EXP10.md), Arabic: [report/SUMMARY10_ar.md](report/SUMMARY10_ar.md).
