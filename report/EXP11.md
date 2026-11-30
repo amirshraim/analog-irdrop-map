@@ -53,7 +53,7 @@ r = wire resistance per cell x maximum device conductance, from sources read for
 | Zhang & Hu 2019 | RRAM (sim) | R_on 15 kΩ | 1 Ω | 6.7e-5 |
 | Rossetti et al. 2026 (sim params; 64x64 hardware) | memristor | 224.8 µS | 0.35 Ω | 7.9e-5 |
 | Lee et al. TCAD 2023 | RRAM (sim) | LRS 1 kΩ | 0.1-2 Ω | 1e-4 - 2e-3 |
-| Morsali et al. 2026, measured devices | HfO2 / TiO2 RRAM | LRS 2.0 / 0.54 kΩ | not given; 0.35 Ω assumed | 1.8e-4 / 6.5e-4 |
+| Morsali, Choori, Ahn, Stan, "Fixed-Bias Stream Computing in Filamentary RRAM Crossbars: A Measurement-Calibrated Device-Circuit Study", Micromachines 17(11):1269 (2026), doi:10.3390/mi17111269, PMC13805600 — measured devices (Table 2) | HfO2 / TiO2 RRAM | LRS 2.0 / 0.54 kΩ | not given; 0.35 Ω assumed | 1.8e-4 / 6.5e-4 |
 
 Measured array-level IR data found (Crafton et al. ISCAS 2022, 40 nm RRAM 256x256: ~30 µV per
 word line, 8 rows active; Rossetti 2026: 64x64 hardware DFT NRMSE 17.5% uncompensated) do not
@@ -63,7 +63,7 @@ report the wire resistance and conductances together, so they cannot calibrate r
 r ~ 1e-6 to 1e-4. In Exp 10 at r 1e-5 and 6.7e-5, the noise-injection baseline with
 calibration is as good as or better than chip-family training (89.3 vs 87.7; 89.1 vs 87.5 at
 eta 0). The large Exp 10 gains (+31 points) are at r >= 7.5e-4, which needs kΩ-class devices
-with ~1 Ω wires. Those exist as devices (Morsali 2026, Lee 2023), but the chips we found
+with ~1 Ω wires. Those exist as devices (Morsali et al. 2026, Micromachines, doi:10.3390/mi17111269; Lee 2023), but the chips we found
 avoid them, presumably for energy. **On mainstream analog-AI chips the method, as trained in
 Exp 10, does not beat the baseline.**
 
