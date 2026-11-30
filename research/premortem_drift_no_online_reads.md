@@ -70,3 +70,60 @@ PMC11449787). Its abstract says it develops analog and digital calibration proce
 mitigate the polarity dependence on the chip, at 4x higher throughput and efficiency.
 
 **Decision: fail (Q2, Q3).** Not pursued.
+
+## Third candidate: the IR drop that real chips actually report (time-resolved and driver IR drop)
+
+**New evidence, read in full text on 2026-11-30.** It shows that our Exp 5-14 model left out the
+form of IR drop that matters on real chips.
+* **NeuRRAM (Wan et al., arXiv 2108.07879): measured on the chip.**
+  * ResNet-20 on CIFAR-10 measured 83.67%, against 87.03% for 4-bit software: a 3.36-point
+    gap.
+  * The authors attribute it to non-idealities that are "both difficult to model accurately in
+    software during neural network training and cannot be compensated through hardware
+    calibration. For instance, during multi-core parallel operations, large currents flowing
+    through input wires and RRAM array drivers leads to large IR drops."
+  * They needed per-chip, chip-in-the-loop progressive fine-tuning, which recovered 1.99 points.
+  * Driver IR drop also forces them to split wide matrices (more than 128 outputs) across spare
+    cores, which costs density.
+  * Their simulation with only relaxation and ADC effects was 2.32 points too optimistic
+    against measurement.
+* **IBM Almaden (Luquin, Mackin, Burr, Narayanan et al., arXiv 2506.00004).**
+  * Setting: post-layout circuit simulation of a 512x512 PCM tile with PWM inputs.
+  * Finding: "instantaneous-current IR-drop (the most significant circuit non-ideality)". It is
+    nonlinear, changes during the PWM integration window, and depends on all inputs at once.
+  * Gaussian-noise HWA training "is less effective against IR-drop". Per-column calibration
+    helps.
+  * Their stated future work: expose the network during HWA training to "some sort of
+    approximate yet computationally-tractable algorithm that adequately mimics the effects of
+    IR-drop. This was not implemented here".
+* **Closest prior work: Jan 2026, arXiv 2601.19905.** Physics-informed HWA training with
+  time-slot discretisation and bit-line voltage drop, calibrated on a measured 16x16
+  floating-gate (flash) array. It covers a different device class and a small array. It does
+  not cover NVM 512-row tiles, PWM, or a family of chips.
+
+**Pre-mortem.**
+* **Q1, real and quantified: yes, on a measured chip.** NeuRRAM loses 3.36 points on
+  ResNet-20, and IBM's tile simulations show the same at the design level. Open: the size at
+  IBM's own parameters, since post-layout wire values are not published.
+* **Q2, simpler fix: partial.**
+  * Per-column calibration helps (IBM).
+  * Chip-in-the-loop fine-tuning works but is per chip and costly (NeuRRAM).
+  * Splitting matrices costs cores.
+  * The open question is the gap that remains *after* per-column calibration. If it is near
+    zero at real parameters, the candidate fails as our earlier line did.
+* **Q3, novelty: probably yes.** Exact time-resolved IR drop inside training, for NVM tiles,
+  generalised over a family of chips, is IBM's explicitly unimplemented future work. The
+  nearest work (2601.19905) uses another device class at 16x16.
+* **Q4, a result worth a paper.** On realistic tile parameters, IR-drop-aware (family)
+  training must recover a meaningful part of the gap left after HWA training plus per-column
+  calibration, without per-chip chip-in-the-loop fine-tuning. Roughly, at least NeuRRAM's
+  1.99 points on ResNet-20. That would also let wide matrices stay on one core.
+
+**Decision: conditional.** No experiment yet. The next step answers only the open part of Q1
+and Q2:
+1. Add PWM time-resolved inputs and driver resistance to the exact solver. Each time slot is a
+   DC resistive network, so it stays exact, and it is checked against ngspice.
+2. Measure the MVM error left after per-column calibration, over published or plausible
+   parameter ranges.
+
+If that residual is negligible at realistic parameters, this candidate fails too.
