@@ -67,6 +67,25 @@ class _Analog:
             out = out + self.n_std.view(shape) * torch.randn_like(out)
         return out
 
+    def adc_sum(self, op):
+        """Mode 'chipq': sum over reads of scale * ADC(analog read + read noise)."""
+        out = 0.0
+        for k, (w, sc, sd) in enumerate(self.reads):
+            y = op(w)
+            shape = (1, -1, 1, 1) if y.dim() == 4 else (1, -1)
+            if sd > 0:
+                y = y + sd * torch.randn_like(y)
+            dims = [d for d in range(y.dim()) if d != 1]
+            if self.record:                                  # ADC range calibration
+                mx = y.abs().amax(dim=dims)
+                self.fs[k] = mx if self.fs[k] is None else torch.maximum(self.fs[k], mx)
+            elif self.bits is not None:
+                L = 2 ** (self.bits - 1) - 1                # signed, symmetric levels
+                d = (self.fs[k] / L).clamp_min(1e-12).view(shape)
+                y = torch.clamp(torch.round(y / d), -L, L) * d
+            out = out + sc.view(shape) * y
+        return out
+
     # crossbar view: rows = inputs (C_in*k*k), cols = outputs
     def matrix(self):
         return self.weight.detach().reshape(self.weight.shape[0], -1).T.double().numpy()
@@ -81,6 +100,8 @@ class AConv(nn.Conv2d, _Analog):
         self.init_analog()
 
     def forward(self, x):
+        if self.mode == "chipq":
+            return self.adc_sum(lambda w: F.conv2d(x, w, None, self.stride, self.padding))
         return self.add_noise(F.conv2d(x, self.eff_weight(), None, self.stride, self.padding))
 
 
@@ -90,6 +111,8 @@ class ALinear(nn.Linear, _Analog):
         self.init_analog()
 
     def forward(self, x):
+        if self.mode == "chipq":
+            return self.adc_sum(lambda w: F.linear(x, w)) + self.bias
         return self.add_noise(F.linear(x, self.eff_weight())) + self.bias   # bias is digital
 
 
@@ -193,25 +216,29 @@ def raw_layer(W, cfg, rng):
     return dict(A=A, G=(G_pos, G_neg), s=s, g=g)
 
 
-def fold_layer(raw, tiles, rms, eta, protocol, rng, repeats=32):
-    """Effective matrix (N x M) and per-column noise std of one calibrated chip layer.
+def tile_reads(raw, tiles, rms, eta, protocol, rng, repeats=32):
+    """The analog column READS of one calibrated chip layer, one entry per (tile, G+/G- read):
+    (R, scale, std) with R the N x M analog matrix seen by that read (zero outside its tile;
+    DAC row attenuation included), scale the per-column DIGITAL factor applied after the ADC,
+    std the read-noise std of that read. The layer output is sum_k scale_k * ADC(x R_k + n_k).
        recal       : no row/column correction in analog; G+ and G- subtracted in analog
                      (one noisy read per tile), global drift factor g applied digitally.
        SC+recal    : row x column calibration from NOISY one-hot reads (each averaged over
                      `repeats` reads; separate G+ / G- reads), rows attenuated to the weakest
                      row of the tile (s_i = r_min / r_i <= 1, DAC-realisable), columns scaled
                      back digitally -- which also scales their read noise.
-       SCmed+recal : rows attenuated only down to the median row gain.
-    Identical to experiments.exp9.ChipLayer (checked in tests/test_cnn.py)."""
+       SCmed+recal : rows attenuated only down to the median row gain."""
     s = raw["s"]
     noise = [eta * r for r in rms]
-    if protocol == "recal":
-        Wd = raw["g"] * s * (raw["A"][0] - raw["A"][1]) / G_MAX
-        std = raw["g"] * np.sqrt(sum(n * n for n in noise))
-        return Wd, np.full(Wd.shape[1], std)
     N, M = raw["A"][0].shape
-    Weff = np.zeros((N, M))
-    var = np.zeros(M)
+    reads = []
+    if protocol == "recal":
+        D = s * (raw["A"][0] - raw["A"][1]) / G_MAX
+        for k, sl in enumerate(tiles):
+            R = np.zeros((N, M))
+            R[sl] = D[sl]
+            reads.append((R, np.full(M, raw["g"]), noise[k]))
+        return reads
     for k, sl in enumerate(tiles):
         meas = []
         for A in raw["A"]:
@@ -221,10 +248,31 @@ def fold_layer(raw, tiles, rms, eta, protocol, rng, repeats=32):
         r = np.maximum(r, 1e-6)
         ref = r.min() if protocol == "SC+recal" else np.median(r)
         srow = np.minimum(1.0, ref / r)
-        colp, coln = 1.0 / (ref * cp), 1.0 / (ref * cn)
-        Weff[sl] = srow[:, None] * s / G_MAX * (raw["A"][0][sl] * colp - raw["A"][1][sl] * coln)
-        var += noise[k] ** 2 * (colp ** 2 + coln ** 2)
+        for A, col in ((raw["A"][0], 1.0 / (ref * cp)), (raw["A"][1], -1.0 / (ref * cn))):
+            R = np.zeros((N, M))
+            R[sl] = srow[:, None] * s / G_MAX * A[sl]
+            reads.append((R, col, noise[k]))
+    return reads
+
+
+def fold_layer(raw, tiles, rms, eta, protocol, rng, repeats=32):
+    """Effective matrix (N x M) and per-column noise std of one calibrated chip layer with an
+    ideal (unquantised) ADC: all reads are linear, so they fold into one kernel plus one
+    Gaussian term per column. Identical to experiments.exp9.ChipLayer (tests/test_cnn.py)."""
+    reads = tile_reads(raw, tiles, rms, eta, protocol, rng, repeats)
+    Weff = sum(sc[None, :] * R for R, sc, _ in reads)
+    var = sum(sc ** 2 * sd ** 2 for _, sc, sd in reads)
     return Weff, np.sqrt(var)
+
+
+def set_adc_layer(m, reads, bits):
+    """Load the per-read form of a chip layer (mode 'chipq'): each read is computed
+    separately, gets its read noise, is quantised by a per-column ADC with `bits` bits
+    (None = ideal ADC) and full scale m.fs[k], then scaled digitally and summed."""
+    m.reads = [(m.from_matrix(R), torch.as_tensor(sc, dtype=torch.float32), float(sd))
+               for R, sc, sd in reads]
+    m.bits, m.fs, m.record = bits, [None] * len(reads), False
+    m.mode = "chipq"
 
 
 def layer_inputs(model, X):
