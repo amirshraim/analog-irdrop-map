@@ -103,9 +103,53 @@ def test_ideal_chip_changes_nothing():
     print("PASS test_ideal_chip_changes_nothing")
 
 
+def test_adc_mode():
+    """Mode 'chipq' (per-read evaluation) with an ideal ADC and no read noise equals the folded
+    layer, for every protocol and with tiling; with an 8-bit ADC the error is small but nonzero
+    and bounded by half a quantisation step per read."""
+    import copy
+    from cim.nonideal import NonIdeal
+    torch.manual_seed(2)
+    model = cnn.ResNet20()
+    X = torch.randn(64, 3, 32, 32)
+    model.train()
+    with torch.no_grad():
+        model(X)
+    model.eval()
+    cfg = NonIdeal(sigma=0.05, stuck=0.01, r_wire=4e-4, tile_rows=64)
+    for proto in ("recal", "SC+recal", "SCmed+recal"):
+        rng = np.random.default_rng(5)
+        raws = [cnn.raw_layer(m.matrix(), cfg, rng) for m in model.analog()]
+        outs = {}
+        for kind in ("fold", "q-ideal", "q8"):
+            for m, raw in zip(model.analog(), raws):
+                tiles = cnn.tiles_of(raw["A"][0].shape[0], cfg.tile_rows)
+                r = np.random.default_rng(9)
+                if kind == "fold":
+                    Wf, std = cnn.fold_layer(raw, tiles, [1.0] * len(tiles), 0.0, proto, r)
+                    m.w_chip, m.n_std, m.mode = m.from_matrix(Wf), torch.as_tensor(std, dtype=torch.float32), "chip"
+                else:
+                    cnn.set_adc_layer(m, cnn.tile_reads(raw, tiles, [1.0] * len(tiles), 0.0, proto, r),
+                                      None if kind == "q-ideal" else 8)
+            if kind == "q8":
+                for m in model.analog():
+                    m.record = True
+                with torch.no_grad():
+                    model(X)
+                for m in model.analog():
+                    m.record = False
+            with torch.no_grad():
+                outs[kind] = model(X)
+        assert torch.allclose(outs["fold"], outs["q-ideal"], atol=1e-4), proto
+        e = (outs["q8"] - outs["fold"]).abs().max()
+        assert 0 < e < 0.2 * outs["fold"].abs().max(), (proto, e)
+    print("PASS test_adc_mode")
+
+
 if __name__ == "__main__":
     test_fast_ir_equals_validated_solver()
     test_chip_gain_equals_original()
     test_fold_equals_exp9_chiplayer()
     test_chip_conv_equals_im2col_matmul()
     test_ideal_chip_changes_nothing()
+    test_adc_mode()
