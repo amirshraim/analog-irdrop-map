@@ -374,6 +374,7 @@ NeuRRAM~\cite{wan2022} & 40\,\si{\micro\siemens} & 0.15--1\,\si{\ohm} (assumed) 
 Ricci et al.~\cite{ricci2026}, guideline & 15 / 5 / 1\,\si{\micro\siemens} & 4\,\si{\ohm} & $6\times10^{-5}$--$4\times10^{-6}$ & $0.0005$--$0.002$ (32--128) \\
 Rossetti et al.~\cite{rossetti2026}, sim.\ & 225\,\si{\micro\siemens} & 0.35\,\si{\ohm} & $7.9\times10^{-5}$ & $0.005$ (64) \\
 kilo-ohm RRAM devices~\cite{morsali2026} & 0.5 / 1.9\,mS & 0.35\,\si{\ohm} (assumed) & $1.8$--$6.5\times10^{-4}$ & $0.05$--$0.33$ (256--512) \\
+7\,nm ReRAM, design study~\cite{wang2023comparative} & 50\,\si{\micro\siemens} & $\approx$15\,\si{\ohm} (part assumed) & $7.5\times10^{-4}$ & $0.05$--$0.38$ (64--512) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -386,6 +387,19 @@ Designers reach this by choosing low device conductance for the array size~\cite
 the kilo-ohm RRAM devices reach the region where IR drop matters, and we did not find an analog-AI
 chip built from them at 256--512 rows. For today's chips, therefore, IR drop \emph{on the
 crossbar wires} is too weak to change how the network should be trained.
+
+\paragraph{Scaling moves chips into the map.} This picture holds for chips built in 14--130\,nm
+processes. A 7\,nm design study gives 182\,\si{\ohm}/\si{\micro\metre} for scaled M1--M3 copper
+lines, more than 50 times the 3.3\,\si{\ohm}/\si{\micro\metre} of 45\,nm, a minimum ReRAM on-resistance
+of 20\,k\si{\ohm} (50\,\si{\micro\siemens}), and a 1T1R cell height of 1.5 gate
+pitches~\cite{wang2023comparative}. With a gate pitch of about 55\,nm (our assumption; the study
+gives none), the wire per cell is about 15\,\si{\ohm}, so $r \approx 7.5\times10^{-4}$ and
+$k \approx 0.1$ to $0.38$ for 128 to 512 rows: the region where IR-drop remedies matter in our
+map. The companion study reports that 7\,nm ReRAM loses 10.5 and 27.5 points on ResNet-20 /
+CIFAR-10 against FeFET at $128\times128$ and $256\times256$ arrays, largely through wire
+resistance, and recovers with partial wordline activation, which costs extra ADC
+cycles~\cite{victor2025comparative}. The question this paper asks therefore becomes practical
+with scaling, even though it is not for today's chips.
 
 \paragraph{IR drop outside the crossbar.} This does not mean that IR drop is harmless on real
 chips. NeuRRAM measured 83.67\% for ResNet-20 on CIFAR-10, 3.36 points below its 4-bit software
