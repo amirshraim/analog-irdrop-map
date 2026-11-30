@@ -1,0 +1,10 @@
+# Tested with Python 3.13 on CPU (4 cores, no GPU).
+numpy>=2.0
+scipy>=1.13
+scikit-learn>=1.5
+torch>=2.4          # CPU build is enough
+matplotlib>=3.9     # figures only
+# Optional:
+#   aihwkit==1.2.0  independent simulator (Exp 10 part B, Exp 11, Table 2)
+#   ngspice         circuit simulator for tests/test_spice.py and Exp 11 (apt-get install ngspice)
+#   LaTeX (latexmk, natbib, siunitx, booktabs) to rebuild the paper PDF
