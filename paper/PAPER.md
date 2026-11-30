@@ -1,6 +1,6 @@
 # When does training across a chip family help analog in-memory computing? An exact, circuit-validated map of IR-drop compensation
 
-*Draft v2, 2026-11-30. Veqic Analog Lab. Not for public posting until approved. Every number is
+*Draft v3, 2026-11-30. Veqic Analog Lab. Not for public posting until approved. Every number is
 reproducible from `experiments/` and `results/` in this repository; section numbers of the lab
 reports are given as [EXPn].*
 
@@ -172,6 +172,20 @@ recommended. The method becomes relevant if designers move to higher conductance
 arrays, for speed, signal level or density, or when per-row calibration reads are
 unavailable.
 
+**Relation to IR drop measured on real chips.** NeuRRAM [Wan 2022] measured 83.67% for
+ResNet-20 on CIFAR-10, against 87.03% for the 4-bit software model. Its authors attribute much
+of this gap to IR drop on input wires and array drivers during multi-core operation. They
+recovered 1.99 points with per-chip, chip-in-the-loop fine-tuning, and they split wide matrices
+across cores to limit driver IR drop. IBM's tile-level circuit study [Luquin 2025] likewise
+finds instantaneous IR drop to be the largest circuit non-ideality of a 512x512 PCM tile.
+
+All resistive parts of these effects are linear in the inputs, by superposition in a linear
+network. That covers wires, drivers and pulse-width-modulated inputs. Each chip therefore has
+one effective matrix, which is exactly the quantity our solver computes and our calibrations
+and family training act on. The remaining effects come from transistors (select-device
+V_DS, OTA offsets, driver saturation) and are not modelled here. Separating the two on
+measured chips would decide how much of NeuRRAM's gap the methods studied here can close.
+
 ## 8. Limitations
 
 * Simulation only: no fabricated chip.
@@ -195,6 +209,6 @@ Joshi et al., Nat. Commun. 11, 2473 (2020). Rasch et al., Nat. Commun. 14, 5282 
 Le Gallo et al., Nat. Electron. (2023). Wan et al., Nature 608, 504 (2022). Lee et al., IEEE
 TCAD (2023). Zhang & Hu (2019). Lepri et al., IEEE TED (2022). Rossetti et al., Adv. Electron.
 Mater. (2026), doi:10.1002/aelm.70580. Ricci et al., Adv. Electron. Mater. (2026), Politecnico
-di Milano. Morsali et al., Micromachines 17(11):1269 (2026), doi:10.3390/mi17111269. Crafton
+di Milano. Luquin et al., arXiv:2506.00004 (2025). Morsali et al., Micromachines 17(11):1269 (2026), doi:10.3390/mi17111269. Crafton
 et al., IEEE ISCAS (2022). Büchel et al. (2025). Tobin et al., IROS (2017). Li et al., AdaBN,
 arXiv:1603.04779. He et al., CVPR (2016).
