@@ -1,6 +1,6 @@
 """
 Experiment 10 -- does the Exp 9 result hold on a larger network and harder data?
-ResNet-20 (0.27 M weights, 21 analog crossbar layers, up to 576 rows) on CIFAR-10.
+ResNet-20 (0.27 M weights, 20 analog crossbar layers, up to 576 rows) on CIFAR-10.
 
 What carries over UNCHANGED from Exp 9: the chip family (experiments.exp6.sample_family), the
 scenarios (Exp 6 in-family list + measured-PCM model after 1 day + r 4e-3), the device chain,
@@ -65,6 +65,16 @@ def scenarios():
     return {**IN_FAMILY, **PCM, "r 4e-3 (2x max) *": var(r_wire=4e-3)}
 
 
+# EXPLORATORY (added after the confirmatory results, NOT pre-registered): aihwkit (part B) and
+# our simulator disagree at r 7.5e-4. aihwkit splits layers into tiles of <= 512 rows; ours
+# keeps all 576 rows on one bit line unless a scenario tiles. These scenarios separate the
+# array height from the IR-drop physics.
+def _explore():
+    from experiments.exp6 import var
+    return {f"EXPL r 7.5e-4, tiles {t}": var(r_wire=7.5e-4, tile_rows=t) for t in (512, 256)}
+
+
+
 def data():
     from cim.data import load_cifar10
     return load_cifar10()
@@ -124,7 +134,7 @@ def eval_job(job):
     name, seed, epochs, sc, base, out = job
     from cim import cnn
     torch.set_num_threads(1)
-    cfg = scenarios()[sc]
+    cfg = {**scenarios(), **_explore()}[sc]
     Xtr, Xte, _, yte = data()
     Xc = torch.from_numpy(Xtr[np.random.default_rng(900 + seed).choice(len(Xtr), 256, replace=False)])
     te = np.random.default_rng(1).choice(len(Xte), N_TEST, replace=False)   # same for all
@@ -160,13 +170,13 @@ def eval_job(job):
     return rec
 
 
-def eval_all(seeds, epochs, out, base=10_000, methods=METHODS):
+def eval_all(seeds, epochs, out, base=10_000, methods=METHODS, scen=None):
     done = set()
     if out.exists():
         for line in out.read_text().splitlines():
             r = json.loads(line)
             done.add((r["method"], r["seed"], r["scenario"]))
-    jobs = [(n, s, epochs, sc, base, out) for sc in scenarios() for n in methods for s in seeds
+    jobs = [(n, s, epochs, sc, base, out) for sc in (scen or scenarios()) for n in methods for s in seeds
             if (n, s, sc) not in done]
     t0 = time.time()
     with ProcessPoolExecutor(4) as ex:
@@ -273,6 +283,9 @@ if __name__ == "__main__":
         judge()
     elif cmd == "judge_dev":
         judge(OUT / "exp10_dev.jsonl", OUT / "exp10_aihwkit_dev.jsonl", [DEV_SEED], dev=True)
+    elif cmd == "explore":
+        eval_all(SEEDS, FT_EPOCHS, OUT / "exp10_explore.jsonl", scen=list(_explore()),
+                 methods={k: METHODS[k] for k in ("noise+clip", "DR+clip+gain")})
     elif cmd == "eval":
         eval_all(SEEDS, FT_EPOCHS, OUT / "exp10_eval.jsonl")
     else:

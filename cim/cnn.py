@@ -1,5 +1,5 @@
 """
-cnn.py -- a ResNet-20 (He et al. 2016, CIFAR version, 0.27 M weights, 21 analog layers) whose
+cnn.py -- a ResNet-20 (He et al. 2016, CIFAR version, 0.27 M weights, 20 analog layers) whose
 matrix multiplies run on the simulated crossbar chip of cim.nonideal / cim.pcm.
 
 How a convolution goes onto a crossbar (standard "im2col" mapping, as in aihwkit):
