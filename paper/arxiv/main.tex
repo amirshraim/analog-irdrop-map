@@ -18,8 +18,10 @@
 \large A Circuit-Validated Design Map, and the Limits of an Approximate IR-Drop Model}
 
 \author{Amir Shraim\\
-\small Independent researcher, Veqic Analog Lab\\
-\small \texttt{[EMAIL]}}
+\small Independent researcher\\
+\small \href{mailto:amirjshraim@gmail.com}{\texttt{amirjshraim@gmail.com}}\\
+\small LinkedIn: \url{https://www.linkedin.com/in/amirshraim/}\\
+\small Code: \url{https://github.com/amirshraim/veqic-analog-lab}}
 
 \date{}
 
@@ -234,7 +236,9 @@ $r \approx 1.8\times10^{-6}$ (0.35\,\si{\ohm} and 5\,\si{\micro\siemens}~\cite{r
 the regime where its model is adequate. The model is a first-order approximation, and the values
 of $r$ where it fails are outside its range of validity. The finding matters for studies that
 use it to explore high-conductance devices or tall arrays, where network-level conclusions drawn
-with it are unreliable. Our own pre-registered test in aihwkit (Exp 10, H6a: $-2.7$ [$-3.8$, $-1.5$]
+with it are unreliable. Our check covers only the \texttt{ir\_drop} option of aihwkit~1.2.0; IBM
+has since described a separate, more detailed tile model with instantaneous-current IR
+drop~\cite{luquin2025}, which we did not test. Our own pre-registered test in aihwkit (Exp 10, H6a: $-2.7$ [$-3.8$, $-1.5$]
 instead of a positive difference at $r = 7.5\times10^{-4}$) failed for exactly this reason, and we
 keep it recorded as failed.
 
@@ -380,8 +384,23 @@ helped in our experiments ($k \approx 0.05$, and only without row calibration), 
 times below the point where family training beats the calibrated standard recipe ($k \ge 0.4$).
 Designers reach this by choosing low device conductance for the array size~\cite{ricci2026}. Only
 the kilo-ohm RRAM devices reach the region where IR drop matters, and we did not find an analog-AI
-chip built from them at 256--512 rows. For today's chips, therefore, the answer to the title's
-question is: IR drop does not matter enough to change how the network is trained.
+chip built from them at 256--512 rows. For today's chips, therefore, IR drop \emph{on the
+crossbar wires} is too weak to change how the network should be trained.
+
+\paragraph{IR drop outside the crossbar.} This does not mean that IR drop is harmless on real
+chips. NeuRRAM measured 83.67\% for ResNet-20 on CIFAR-10, 3.36 points below its 4-bit software
+model (87.03\%), and its authors attribute much of the gap to IR drop on input wires and array
+drivers during multi-core operation~\cite{wan2022}. They recover 1.99 points with chip-in-the-loop
+progressive fine-tuning, and they split wide matrices across cores to limit driver IR
+drop~\cite{wan2022}. IBM's tile-level circuit study likewise finds instantaneous-current IR drop
+to be the most significant circuit non-ideality of its analog tiles~\cite{luquin2025}. Our model
+contains only the resistances of the crossbar wires. Driver and input-wire resistances are also
+resistive, so with linear devices they would only change each chip's effective matrix, the
+quantity our solver computes and our calibrations act on; in effect they move a chip to a larger
+effective $k$. Their values are not published, so we cannot place these chips on the map more
+precisely. Measuring the effective matrix of such a chip, and separating its resistive part from
+transistor effects (select devices, driver saturation), would decide whether chips like NeuRRAM
+sit further to the right on the map than Table~\ref{tab:r} suggests.
 
 \section{Discussion}
 
@@ -406,6 +425,9 @@ for speed, signal level or density, with a fixed array height and without per-ro
         partly assumed. The conclusion for today's chips would change only if their real wire
         resistance were at least five times larger than assumed (without row calibration), or
         forty times larger (with it).
+  \item \emph{Crossbar wires only.} Resistances of drivers, input lines and peripheral circuits,
+        and transistor effects, are not modelled. Real chips can therefore sit at a larger
+        effective $k$ than Table~\ref{tab:r} gives (Section~\ref{sec:relevance}).
   \item \emph{Small models.} A 196--64--10 MLP and ResNet-20 (about 0.27 million weights, 20
         crossbar layers). Larger networks, such as transformers, have longer columns and many more
         layers, and the map may shift for them.
@@ -415,8 +437,11 @@ for speed, signal level or density, with a fixed array height and without per-ro
         offset mismatch.
   \item \emph{No energy or area model.} The cost of shorter arrays is reported as a count of
         arrays and ADC conversions only.
-  \item One shared digital pretraining for ResNet-20; the family's hyper-parameters were carried
-        over from the MLP without tuning.
+  \item One shared digital pretraining for ResNet-20. Neither the baseline's noise level and
+        clipping nor the family's ranges were tuned for ResNet-20; both were carried over from
+        the MLP experiments.
+  \item \emph{Statistics.} Five seeds and three chips per seed per cell; confidence intervals are
+        per comparison, without correction for the number of cells in the map.
   \item Training inside aihwkit was too slow on our hardware (12--17\,s per step on 4 CPU cores),
         so aihwkit was used for evaluation only.
 \end{itemize}
@@ -424,9 +449,9 @@ for speed, signal level or density, with a fixed array height and without per-ro
 \section*{Reproducibility}
 \sloppy Every number in this paper is produced by scripts in the accompanying code repository
 (\texttt{experiments/}), with the pre-registration commits, raw per-chip results and run
-commands. The ngspice comparison is in \texttt{tests/test\_spice.py}.
-
-\noindent\texttt{[CODE AVAILABILITY: repository link, or}\\ \texttt{``available from the author on request'']}
+commands. The ngspice comparison is in \texttt{tests/test\_spice.py}. Code and data:
+\url{https://github.com/amirshraim/veqic-analog-lab}; the README lists the command for every
+table and figure.
 
 \section*{Use of AI tools}
 The experiments, code and text of this paper were developed with substantial assistance from an
