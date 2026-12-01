@@ -105,3 +105,46 @@ recover. PWA multiplies the number of ADC cycles.
 quantify Q1). Build the 7 nm array model (15 Ω/cell, 500 Ω driver, 56 Ω via, G_max 50 µS, 1T1R)
 with our exact solver and check MVM error against ngspice, including the sinh I-V at 0.25 V.
 Then pre-register Exp 16.
+
+## Development check, 2026-12-01 (`experiments/dev17_7nm.py`; not a confirmatory run)
+Square N x N arrays at the 7 nm parameters above (15 Ω per cell, 500 Ω row driver, G_max 50 µS,
+0.25 V read, sinh I-V with V0 = 0.35 V), G uniform in [0, G_max], random binary inputs, all rows on.
+
+| N | k | our solver vs ngspice (linear) | raw IR error vs ideal | sinh device vs linear model | ... after one gain per column | ... vs best linear map |
+|---|---|---|---|---|---|---|
+| 16 | 0.012 | 8e-8 | 22.6% | 2.3% | 0.07% | 0.04% |
+| 32 | 0.024 | 4e-8 | 40.5% | 2.8% | 0.06% | 0.03% |
+| 64 | 0.048 | 5e-8 | 64.3% | 2.5% | 0.10% | 0.02% |
+
+(Relative RMS errors on held-out inputs. The 128 x 128 nonlinear ngspice run was stopped as too
+slow; the trend is flat in N.)
+
+* **The solver is exact with driver resistance** (ngspice agreement to 1e-7).
+* **Device nonlinearity does not matter here.** The sinh I-V changes outputs by 2-3%, but one
+  gain per column removes 96-97% of that, and no linear per-chip matrix leaves more than 0.04%.
+  So at 7 nm the array is still, to within 0.1%, a linear per-chip matrix A, the case paper 1
+  already covers.
+* **The large raw error is mostly a gain.** It is dominated by the 500 Ω driver (row current x
+  driver resistance), which scales each row by about 1/(1 + R_drv Σ_j G_ij). This is a per-row
+  attenuation: row x column calibration removes it, and a single per-column gain already brought
+  a 64 x 64 array from 50% to 1.6% error in a side check (half-normal weights).
+* **What remains is signal loss, not distortion.** Undoing a 40-60% attenuation digitally raises
+  read noise and ADC noise relative to the signal. That is a physical SNR cost, which no training
+  method removes.
+
+**Prior work found in the novelty check.** Gao, Yang, Lu, Zhao, "Fast Algorithms for Exact IR
+Drop De-Embedding in Analog Multiply-Accumulate Computing", IEEE TED 69(11), 2022: a linear
+network model is "proven to be sufficient" for IR-drop calibration, with an exact de-embedding
+and an on-chip MNIST demo at 0.45 points below software. Lepri et al. TED 2022 gives compensation
+schemes and an array-size study (59% → 96.6%). My own quick de-embedding solver did not converge
+at strong IR drop (k 0.82), so I report no number for it.
+
+## Decision (2026-12-01): FAIL as a separate research line (Q2, Q4)
+* Q2: the 7 nm losses reported without calibration (Part 2) come from a linear, mostly
+  gain-like distortion. Per-column or row x column calibration and exact de-embedding (Gao 2022)
+  already fix it.
+* Q4: "calibrate, and you do not need partial wordline activation" is a useful remark, not a
+  paper. The remaining limit is SNR, which is a circuit question, not an algorithm one.
+* What is kept: these numbers support paper 1's motivation (7 nm puts arrays at k 0.05-0.4, and
+  the effect there is linear) and were sent to the paper-1 thread, together with Gao 2022 as a
+  missing citation.
