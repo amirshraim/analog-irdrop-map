@@ -1,0 +1,230 @@
+\begin{thebibliography}{27}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[B{\"u}chel et~al.(2025)B{\"u}chel, Chalas, Acampa, Chen, Fagbohungbe,
+  Tsai, El~Maghraoui, Le~Gallo, Rahimi, and Sebastian]{buchel2025}
+Julian B{\"u}chel, Iason Chalas, Giovanni Acampa, An~Chen, Omobayode
+  Fagbohungbe, Sidney Tsai, Kaoutar El~Maghraoui, Manuel Le~Gallo, Abbas
+  Rahimi, and Abu Sebastian.
+\newblock Analog foundation models.
+\newblock \emph{arXiv preprint arXiv:2505.09663}, 2025.
+
+\bibitem[Chen(2013)]{chen2013}
+An~Chen.
+\newblock A comprehensive crossbar array model with solutions for line
+  resistance and nonlinear device characteristics.
+\newblock \emph{IEEE Transactions on Electron Devices}, 60\penalty0
+  (4):\penalty0 1318--1326, 2013.
+\newblock \doi{10.1109/TED.2013.2246791}.
+
+\bibitem[Crafton et~al.(2022)Crafton, Talley, Spetalnick, Yoon, and
+  Raychowdhury]{crafton2022}
+Brian Crafton, Connor Talley, Samuel Spetalnick, Jong-Hyeok Yoon, and Arijit
+  Raychowdhury.
+\newblock Characterization and mitigation of {IR}-drop in {RRAM}-based compute
+  in-memory.
+\newblock In \emph{IEEE International Symposium on Circuits and Systems
+  (ISCAS)}, pp.\  70--74, 2022.
+\newblock \doi{10.1109/ISCAS48785.2022.9937307}.
+
+\bibitem[Drolet et~al.(2023)Drolet, Dawant, Yon, Mouny, Valdenaire,
+  Arias~Zapata, Gliech, Wood, Ecoffey, Alibart, Beilliard, and
+  Drouin]{drolet2023}
+Philippe Drolet, Rapha{\"e}l Dawant, Victor Yon, Pierre-Antoine Mouny, Matthieu
+  Valdenaire, Javier Arias~Zapata, Pierre Gliech, Sean U.~N. Wood, Serge
+  Ecoffey, Fabien Alibart, Yann Beilliard, and Dominique Drouin.
+\newblock Hardware-aware training techniques for improving robustness of
+  ex-situ neural network transfer onto passive {TiO2} {ReRAM} crossbars.
+\newblock \emph{arXiv preprint arXiv:2305.18495}, 2023.
+
+\bibitem[Gao et~al.(2022)Gao, Yang, Lu, and Zhao]{gao2022}
+Shifan Gao, Fan Yang, Cimang Lu, and Yi~Zhao.
+\newblock Fast algorithms for exact {IR} drop de-embedding in analog
+  multiply--accumulate computing.
+\newblock \emph{IEEE Transactions on Electron Devices}, 69\penalty0
+  (11):\penalty0 6376--6383, 2022.
+\newblock \doi{10.1109/TED.2022.3197105}.
+
+\bibitem[He et~al.(2016)He, Zhang, Ren, and Sun]{he2016}
+Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.
+\newblock Deep residual learning for image recognition.
+\newblock In \emph{IEEE Conference on Computer Vision and Pattern Recognition
+  (CVPR)}, pp.\  770--778, 2016.
+\newblock \doi{10.1109/CVPR.2016.90}.
+
+\bibitem[Joksas et~al.(2022)Joksas, Wang, Barmpatsalos, Ng, Kenyon,
+  Constantinides, and Mehonic]{joksas2022}
+Dovydas Joksas, Erwei Wang, Nikolaos Barmpatsalos, Wing~H. Ng, Anthony~J.
+  Kenyon, George~A. Constantinides, and Adnan Mehonic.
+\newblock Nonideality-aware training for accurate and robust low-power
+  memristive neural networks.
+\newblock \emph{Advanced Science}, 9\penalty0 (17):\penalty0 2105784, 2022.
+\newblock \doi{10.1002/advs.202105784}.
+
+\bibitem[Joshi et~al.(2020)Joshi, Le~Gallo, Haefeli, Boybat, Nandakumar,
+  Piveteau, Dazzi, Rajendran, Sebastian, and Eleftheriou]{joshi2020}
+Vinay Joshi, Manuel Le~Gallo, Simon Haefeli, Irem Boybat, S.~R. Nandakumar,
+  Christophe Piveteau, Martino Dazzi, Bipin Rajendran, Abu Sebastian, and
+  Evangelos Eleftheriou.
+\newblock Accurate deep neural network inference using computational
+  phase-change memory.
+\newblock \emph{Nature Communications}, 11:\penalty0 2473, 2020.
+\newblock \doi{10.1038/s41467-020-16108-9}.
+
+\bibitem[Krizhevsky(2009)]{krizhevsky2009}
+Alex Krizhevsky.
+\newblock Learning multiple layers of features from tiny images.
+\newblock Technical report, University of Toronto, 2009.
+
+\bibitem[Le~Gallo et~al.(2023)Le~Gallo, Khaddam-Aljameh, Stanisavljevic,
+  Vasilopoulos, Kersting, Dazzi, Karunaratne, Br{\"a}ndli, Singh, M{\"u}ller,
+  B{\"u}chel, Timoneda, et~al.]{legallo2023}
+Manuel Le~Gallo, Riduan Khaddam-Aljameh, Milos Stanisavljevic, Athanasios
+  Vasilopoulos, Benedikt Kersting, Martino Dazzi, Geethan Karunaratne, Matthias
+  Br{\"a}ndli, Abhairaj Singh, Silvia~M. M{\"u}ller, Julian B{\"u}chel, Xavier
+  Timoneda, et~al.
+\newblock A 64-core mixed-signal in-memory compute chip based on phase-change
+  memory for deep neural network inference.
+\newblock \emph{Nature Electronics}, 6\penalty0 (9):\penalty0 680--693, 2023.
+\newblock \doi{10.1038/s41928-023-01010-1}.
+
+\bibitem[Lee et~al.(2023)Lee, Fouda, Lee, Eltawil, and Kurdahi]{lee2023}
+Sugil Lee, Mohammed~E. Fouda, Jongeun Lee, Ahmed~M. Eltawil, and Fadi Kurdahi.
+\newblock Offline training-based mitigation of {IR} drop for {ReRAM}-based deep
+  neural network accelerators.
+\newblock \emph{IEEE Transactions on Computer-Aided Design of Integrated
+  Circuits and Systems}, 42\penalty0 (2):\penalty0 521--532, 2023.
+\newblock \doi{10.1109/TCAD.2022.3177002}.
+
+\bibitem[Lepri et~al.(2022)Lepri, Baldo, Mannocci, Glukhov, Milo, and
+  Ielmini]{lepri2022}
+N.~Lepri, M.~Baldo, P.~Mannocci, A.~Glukhov, V.~Milo, and D.~Ielmini.
+\newblock Modeling and compensation of {IR} drop in crosspoint accelerators of
+  neural networks.
+\newblock \emph{IEEE Transactions on Electron Devices}, 69\penalty0
+  (3):\penalty0 1575--1581, 2022.
+\newblock \doi{10.1109/TED.2022.3141987}.
+
+\bibitem[Li et~al.(2016)Li, Wang, Shi, Liu, and Hou]{li2016adabn}
+Yanghao Li, Naiyan Wang, Jianping Shi, Jiaying Liu, and Xiaodi Hou.
+\newblock Revisiting batch normalization for practical domain adaptation.
+\newblock \emph{arXiv preprint arXiv:1603.04779}, 2016.
+
+\bibitem[Luquin et~al.(2025)Luquin, Mackin, Ambrogio, Chen, Baldi, Miralles,
+  Rasch, B{\"u}chel, Lalwani, Ponghiran, Solomon, Tsai, Burr, and
+  Narayanan]{luquin2025}
+J.~Luquin, C.~Mackin, S.~Ambrogio, A.~Chen, F.~Baldi, G.~Miralles, M.~J. Rasch,
+  J.~B{\"u}chel, M.~Lalwani, W.~Ponghiran, P.~Solomon, H.~Tsai, G.~W. Burr, and
+  P.~Narayanan.
+\newblock Rapid yet accurate tile-circuit and device modeling for analog
+  in-memory computing.
+\newblock \emph{arXiv preprint arXiv:2506.00004}, 2025.
+
+\bibitem[Morsali et~al.(2026)Morsali, Choori, Ahn, and Stan]{morsali2026}
+Melika Morsali, Pranav Choori, Ethan~C. Ahn, and Mircea~R. Stan.
+\newblock Fixed-bias stream computing in filamentary {RRAM} crossbars: A
+  measurement-calibrated device--circuit study.
+\newblock \emph{Micromachines}, 17\penalty0 (11):\penalty0 1269, 2026.
+\newblock \doi{10.3390/mi17111269}.
+
+\bibitem[Nandakumar et~al.(2019)Nandakumar, Boybat, Joshi, Piveteau, Le~Gallo,
+  Rajendran, Sebastian, and Eleftheriou]{nandakumar2019}
+S.~R. Nandakumar, Irem Boybat, Vinay Joshi, Christophe Piveteau, Manuel
+  Le~Gallo, Bipin Rajendran, Abu Sebastian, and Evangelos Eleftheriou.
+\newblock Phase-change memory models for deep learning training and inference.
+\newblock In \emph{26th IEEE International Conference on Electronics, Circuits
+  and Systems (ICECS)}, pp.\  727--730, 2019.
+\newblock \doi{10.1109/ICECS46596.2019.8964852}.
+
+\bibitem[Rasch et~al.(2021)Rasch, Moreda, Gokmen, Le~Gallo, Carta, Goldberg,
+  El~Maghraoui, Sebastian, and Narayanan]{rasch2021aihwkit}
+Malte~J. Rasch, Diego Moreda, Tayfun Gokmen, Manuel Le~Gallo, Fabio Carta,
+  Cindy Goldberg, Kaoutar El~Maghraoui, Abu Sebastian, and Vijay Narayanan.
+\newblock A flexible and fast {PyTorch} toolkit for simulating training and
+  inference on analog crossbar arrays.
+\newblock In \emph{IEEE 3rd International Conference on Artificial Intelligence
+  Circuits and Systems (AICAS)}, pp.\  1--4, 2021.
+\newblock \doi{10.1109/AICAS51828.2021.9458494}.
+
+\bibitem[Rasch et~al.(2023)Rasch, Mackin, Le~Gallo, Chen, Fasoli, Odermatt, Li,
+  Nandakumar, Narayanan, Tsai, Burr, Sebastian, and Narayanan]{rasch2023}
+Malte~J. Rasch, Charles Mackin, Manuel Le~Gallo, An~Chen, Andrea Fasoli,
+  Fr{\'e}d{\'e}ric Odermatt, Ning Li, S.~R. Nandakumar, Pritish Narayanan,
+  Hsinyu Tsai, Geoffrey~W. Burr, Abu Sebastian, and Vijay Narayanan.
+\newblock Hardware-aware training for large-scale and diverse deep learning
+  inference workloads using in-memory computing-based accelerators.
+\newblock \emph{Nature Communications}, 14:\penalty0 5282, 2023.
+\newblock \doi{10.1038/s41467-023-40770-4}.
+
+\bibitem[Ricci et~al.(2026)Ricci, Mannocci, Porzani, Bridarolli, Carletti,
+  Farronato, and Ielmini]{ricci2026}
+S.~Ricci, P.~Mannocci, M.~Porzani, D.~Bridarolli, F.~Carletti, M.~Farronato,
+  and D.~Ielmini.
+\newblock Highly-uniform passive crossbar arrays of resistive switching random
+  access memory ({RRAM}) for in-memory computing applications.
+\newblock \emph{Advanced Electronic Materials}, 12\penalty0 (18):\penalty0
+  e00012, 2026.
+\newblock \doi{10.1002/aelm.202600012}.
+
+\bibitem[Rossetti et~al.(2026)Rossetti, Xu, Asselta, Yang, Williams, and
+  Corinto]{rossetti2026}
+Davide Rossetti, Yichun Xu, Ludovica Asselta, J.~Joshua Yang, R.~Stanley
+  Williams, and Fernando Corinto.
+\newblock Predictable and scalable analog matrix--vector multiplication in
+  memristor crossbars via closed-form wire-resistance compensation.
+\newblock \emph{Advanced Electronic Materials}, 12\penalty0 (22):\penalty0
+  e70580, 2026.
+\newblock \doi{10.1002/aelm.70580}.
+
+\bibitem[{The ngspice project}(2024)]{ngspice}
+{The ngspice project}.
+\newblock ngspice, open-source mixed-signal circuit simulator, version 42.
+\newblock \url{https://ngspice.sourceforge.io}, 2024.
+
+\bibitem[Victor et~al.(2024)Victor, Kim, Wang, Roy, and Gupta]{victor2024}
+Jeffry Victor, Dong~Eun Kim, Chunguang Wang, Kaushik Roy, and Sumeet Gupta.
+\newblock {WAGONN}: Weight bit agglomeration in crossbar arrays for reduced
+  impact of interconnect resistance on {DNN} inference accuracy.
+\newblock \emph{arXiv preprint arXiv:2406.14706}, 2024.
+
+\bibitem[Victor et~al.(2025)Victor, Wang, and Gupta]{victor2025comparative}
+Jeffry Victor, Chunguang Wang, and Sumeet~K. Gupta.
+\newblock Comparative evaluation of memory technologies for synaptic crossbar
+  arrays -- part 2: Design knobs and {DNN} accuracy trends.
+\newblock \emph{IEEE Transactions on Circuits and Systems I: Regular Papers},
+  72\penalty0 (10):\penalty0 5708--5721, 2025.
+\newblock \doi{10.1109/TCSI.2025.3550314}.
+
+\bibitem[Wan et~al.(2022)Wan, Kubendran, Schaefer, Eryilmaz, Zhang, Wu, Deiss,
+  Raina, Qian, Gao, Joshi, Wu, et~al.]{wan2022}
+Weier Wan, Rajkumar Kubendran, Clemens Schaefer, Sukru~Burc Eryilmaz, Wenqiang
+  Zhang, Dabin Wu, Stephen Deiss, Priyanka Raina, He~Qian, Bin Gao, Siddharth
+  Joshi, Huaqiang Wu, et~al.
+\newblock A compute-in-memory chip based on resistive random-access memory.
+\newblock \emph{Nature}, 608\penalty0 (7923):\penalty0 504--512, 2022.
+\newblock \doi{10.1038/s41586-022-04992-8}.
+
+\bibitem[Wang et~al.(2023)Wang, Victor, and Gupta]{wang2023comparative}
+Chunguang Wang, Jeffry Victor, and Sumeet~K. Gupta.
+\newblock Comparative evaluation of memory technologies for synaptic crossbar
+  arrays -- part {I}: Robustness-driven device-circuit co-design and system
+  implications.
+\newblock \emph{arXiv preprint arXiv:2307.04261}, 2023.
+
+\bibitem[Xiao et~al.(2017)Xiao, Rasul, and Vollgraf]{xiao2017}
+Han Xiao, Kashif Rasul, and Roland Vollgraf.
+\newblock {Fashion-MNIST}: a novel image dataset for benchmarking machine
+  learning algorithms.
+\newblock \emph{arXiv preprint arXiv:1708.07747}, 2017.
+
+\bibitem[Zhang \& Hu(2019)Zhang and Hu]{zhang2019}
+Fan Zhang and Miao Hu.
+\newblock Mitigate parasitic resistance in resistive crossbar-based
+  convolutional neural networks.
+\newblock \emph{arXiv preprint arXiv:1912.08716}, 2019.
+
+\end{thebibliography}
