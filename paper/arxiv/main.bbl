@@ -1,4 +1,4 @@
-\begin{thebibliography}{23}
+\begin{thebibliography}{27}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -133,6 +133,14 @@ Davide Rossetti, Yichun Xu, Ludovica Asselta, J.~Joshua Yang, R.~Stanley
   e70580, 2026.
 \newblock \doi{10.1002/aelm.70580}.
 
+\bibitem[Gao et~al.(2022)Gao, Yang, Lu, and Zhao]{gao2022}
+Shifan Gao, Fan Yang, Cimang Lu, and Yi~Zhao.
+\newblock Fast algorithms for exact {IR} drop de-embedding in analog
+  multiply--accumulate computing.
+\newblock \emph{IEEE Transactions on Electron Devices}, 69\penalty0
+  (11):\penalty0 6376--6383, 2022.
+\newblock \doi{10.1109/TED.2022.3197105}.
+
 \bibitem[Victor et~al.(2024)Victor, Kim, Wang, Roy, and Gupta]{victor2024}
 Jeffry Victor, Dong~Eun Kim, Chunguang Wang, Kaushik Roy, and Sumeet Gupta.
 \newblock {WAGONN}: Weight bit agglomeration in crossbar arrays for reduced
@@ -187,11 +195,36 @@ Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.
   (CVPR)}, pages 770--778, 2016.
 \newblock \doi{10.1109/CVPR.2016.90}.
 
+\bibitem[Luquin et~al.(2025)Luquin, Mackin, Ambrogio, Chen, Baldi, Miralles,
+  Rasch, B{\"u}chel, Lalwani, Ponghiran, Solomon, Tsai, Burr, and
+  Narayanan]{luquin2025}
+J.~Luquin, C.~Mackin, S.~Ambrogio, A.~Chen, F.~Baldi, G.~Miralles, M.~J. Rasch,
+  J.~B{\"u}chel, M.~Lalwani, W.~Ponghiran, P.~Solomon, H.~Tsai, G.~W. Burr, and
+  P.~Narayanan.
+\newblock Rapid yet accurate tile-circuit and device modeling for analog
+  in-memory computing.
+\newblock \emph{arXiv preprint arXiv:2506.00004}, 2025.
+
 \bibitem[Morsali et~al.(2026)Morsali, Choori, Ahn, and Stan]{morsali2026}
 Melika Morsali, Pranav Choori, Ethan~C. Ahn, and Mircea~R. Stan.
 \newblock Fixed-bias stream computing in filamentary {RRAM} crossbars: A
   measurement-calibrated device--circuit study.
 \newblock \emph{Micromachines}, 17\penalty0 (11):\penalty0 1269, 2026.
 \newblock \doi{10.3390/mi17111269}.
+
+\bibitem[Wang et~al.(2023)Wang, Victor, and Gupta]{wang2023comparative}
+Chunguang Wang, Jeffry Victor, and Sumeet~K. Gupta.
+\newblock Comparative evaluation of memory technologies for synaptic crossbar
+  arrays -- part {I}: Robustness-driven device-circuit co-design and system
+  implications.
+\newblock \emph{arXiv preprint arXiv:2307.04261}, 2023.
+
+\bibitem[Victor et~al.(2025)Victor, Wang, and Gupta]{victor2025comparative}
+Jeffry Victor, Chunguang Wang, and Sumeet~K. Gupta.
+\newblock Comparative evaluation of memory technologies for synaptic crossbar
+  arrays -- part 2: Design knobs and {DNN} accuracy trends.
+\newblock \emph{IEEE Transactions on Circuits and Systems I: Regular Papers},
+  72\penalty0 (10):\penalty0 5708--5721, 2025.
+\newblock \doi{10.1109/TCSI.2025.3550314}.
 
 \end{thebibliography}
