@@ -95,3 +95,18 @@ yield; the decisive prior art is almost always under 12 months old.
 the ADC: on-chip *capacity* (devices per weight and tiles per model), which is the binding limit
 for analog LLMs (IBM's ALBERT needed 28.3 M devices for 7.1 M weights, i.e. 4 per weight). No
 experiment until a candidate passes the checklist in `LESSONS_finding_first_and_important.md`.
+
+## Amir's bar (2026-12-01 evening): first + industry-relevant + solves a current industry problem; judge like a senior professor
+| # | candidate | verdict |
+|---|---|---|
+| 44 | read-disturb "hammer" attack: crafted inputs that corrupt weights of an analog AI chip through repeated reads (RowHammer analogue) | FAIL first: NeuroHammer (DATE 2022), Corrosion Hammer (2025, 10.1145/3719276.3725191) |
+| 45 | production-test cost of analog AI chips (fewer test inputs to pass/fail a chip) | FAIL first: Georgia Tech, adaptive testing of CiM CNNs (IOLTS 2025, 10.1109/IOLTS65288.2025.11117076) and earlier alternative-test work |
+| 46 | lifetime: when to reprogram analog weights in the field (read endurance, drift) | FAIL first: read-endurance-aware synapse mapping (arXiv 2106.09104); drift recalibration standard at IBM (ALBERT 2025: 5% loss over 30 days cut below 1%); retraining-free calibration 2611.08693 |
+| 47 | deployment-time calibration without retraining | FAIL first: Karfakis & Gupta 2611.08693 (Nov 2026); our own label-free per-column recalibration (paper 1) |
+
+**Method change (decided).** 47 candidates from desk search, 0 survivors. Next: the
+"characterise real chips" method (as in RowHammer-style work), using openly released *measured*
+data from analog chips and devices (Zenodo source data of Nature-family chip papers; the memristor
+fabrication-to-modeling database, arXiv 2609.01500). Goal: find an overlooked, measurable
+behaviour that today's training or calibration methods assume away, then check it with the
+same checklist.
