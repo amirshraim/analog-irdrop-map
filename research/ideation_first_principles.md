@@ -1,0 +1,31 @@
+# First-principles ideation log (line 2), started 2026-12-01
+
+Each idea goes through `LESSONS_finding_first_and_important.md` in order. A row is closed at the
+first "no".
+
+## Seeds: our own verified results that nobody else has
+* **F1.** aihwkit's IR-drop model is invalid (output sign flips) at r >= 7.5e-4 (Exp 11). 7 nm
+  wires put real arrays at r ~ 7.5e-4. So the field's standard simulator is wrong in exactly the
+  regime that scaled nodes are moving into.
+* **F2.** Per-chip calibration and chip-family training are substitutes, and read noise decides
+  which wins (Exp 9-14). Calibration amplifies read noise.
+* **F3.** Exact IR-drop de-embedding is infeasible at strong IR drop because of conductance
+  saturation. The governing quantity is about r N² Ḡ / 2, not k = r N.
+
+F1 and F3 are on the IR-drop topic, so they go to paper 1 or a follow-up, not to line 2.
+
+## Ideas checked (all closed)
+| idea | closed at step | reason |
+|---|---|---|
+| skip ADC conversions for negative outputs | 3 first | ReLU-aware ADC macros and patents |
+| dithered low-bit ADCs | 3 first | StoX-Net, RAELLA |
+| family training for photonic meshes | 3 first | Transferable Learning on Analog Hardware (2022) |
+| analog base + digital updates (no reprogramming on model updates) | 3 first | LoRA for analog (2411.17367), Analog Foundation Models |
+| power side-channel weight leakage from analog crossbars | 3 first | several ReRAM side-channel papers (2019-23) |
+| memristor BCI decoders | 3 first | memristor neuromorphic BCI decoder work (2025) |
+| random unprogrammed arrays + digital training | 3 first | HKU random-RRAM deep ELM (Nat. Commun. 2025) |
+
+## Next
+* Wait for Exp 17's outcome, which decides whether F1/F3 become a scaled-node paper.
+* Keep generating ideas from bottlenecks the industry treats as fixed. Check each against the
+  last 12 months before spending any compute.
