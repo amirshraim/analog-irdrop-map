@@ -221,8 +221,8 @@ Chunguang Wang, Jeffry Victor, and Sumeet~K. Gupta.
 
 \bibitem[Victor et~al.(2025)Victor, Wang, and Gupta]{victor2025comparative}
 Jeffry Victor, Chunguang Wang, and Sumeet~K. Gupta.
-\newblock Comparative evaluation of memory technologies for synaptic crossbar
-  arrays -- part 2: Design knobs and {DNN} accuracy trends.
+\newblock Memory technologies for crossbar array design: A comparative
+  evaluation of their impact on {DNN} accuracy.
 \newblock \emph{IEEE Transactions on Circuits and Systems I: Regular Papers},
   72\penalty0 (10):\penalty0 5708--5721, 2025.
 \newblock \doi{10.1109/TCSI.2025.3550314}.
