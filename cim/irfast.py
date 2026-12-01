@@ -16,11 +16,14 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import splu
 
 
-def ir_drop_matrix_fast(G, r_wire):
-    if r_wire <= 1e-12:
+def ir_drop_matrix_fast(G, r_wire, r_driver=None):
+    """r_driver: resistance of each row driver (normalised like r_wire); None = one wire
+    segment (the original, ngspice-validated model)."""
+    if r_wire <= 1e-12 and r_driver is None:
         return G.copy()
     N, M = G.shape
     g = 1.0 / r_wire
+    g_in = g if r_driver is None else 1.0 / r_driver
     n = N * M
     ridx = np.arange(n).reshape(N, M)
     cidx = n + ridx
@@ -35,7 +38,7 @@ def ir_drop_matrix_fast(G, r_wire):
     couple(ridx.ravel(), cidx.ravel(), G.ravel())
     couple(ridx[:, :-1].ravel(), ridx[:, 1:].ravel(), np.full(N * (M - 1), g))
     couple(cidx[:-1, :].ravel(), cidx[1:, :].ravel(), np.full((N - 1) * M, g))
-    diag[ridx[:, 0]] += g
+    diag[ridx[:, 0]] += g_in
     diag[cidx[-1, :]] += g
     I = np.concatenate(rows + [np.arange(2 * n)])
     J = np.concatenate(cols + [np.arange(2 * n)])
@@ -44,11 +47,11 @@ def ir_drop_matrix_fast(G, r_wire):
     B = np.zeros((2 * n, M))
     B[cidx[-1, np.arange(M)], np.arange(M)] = g     # unit 'source' at column j's ground node
     Y = splu(K).solve(B)
-    return g * Y[ridx[:, 0], :]                     # (N x M)
+    return g_in * Y[ridx[:, 0], :]                  # (N x M)
 
 
-def ir_tiled_fast(G, r_wire, tile_rows):
+def ir_tiled_fast(G, r_wire, tile_rows, r_driver=None):
     if tile_rows <= 0 or tile_rows >= G.shape[0]:
-        return ir_drop_matrix_fast(G, r_wire)
-    return np.vstack([ir_drop_matrix_fast(G[i:i + tile_rows], r_wire)
+        return ir_drop_matrix_fast(G, r_wire, r_driver)
+    return np.vstack([ir_drop_matrix_fast(G[i:i + tile_rows], r_wire, r_driver)
                       for i in range(0, G.shape[0], tile_rows)])

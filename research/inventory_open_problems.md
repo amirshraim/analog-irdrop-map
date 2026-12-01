@@ -28,3 +28,14 @@ Q4 a result worth a paper. Details for rows 1-3 are in premortem_drift_no_online
   (k ≥ 0.4), which no current chip has.
 * **This is a result, not a failure.** It is what the paper reports.
 * **What follows.** The goal itself needs a decision, which is Amir's to make.
+
+## Widened search (2026-11-30, after Amir asked to keep line 2 going)
+
+| # | open problem (source) | Q1 real | Q2 simpler fix | Q3 novel | verdict |
+|---|---|---|---|---|---|
+| 11 | wire resistance limiting precise analog matrix-equation solvers (closed-loop INV; Nature Electronics 2025, s41928-025-01477-0) | they simulated 1.73 Ω × 35 µS up to 128×128: convergence "highly consistent with the ideal case" | iterative refinement already tolerates it; Luo et al. TCAS-I 2022 "Modeling and mitigating the interconnect resistance issue in analog RRAM matrix computing circuits" | no (same group) | FAIL Q1-Q3 |
+| 12 | IR drop during fully parallel outer-product weight updates, with devices whose switching is strongly nonlinear in voltage (IBM CMO/HfOx, arXiv 2608.25781) | prior estimate small: k ~ 0.003, i.e. ~0.3% voltage error; public data give no slope of update vs. amplitude to convert this into an update error | position-dependent step size acts like device-to-device step variation, which Tiki-Taka-class training already tolerates | not found in the literature | FAIL Q1: cannot be quantified from public data |
+
+Still to check: analog differential-equation solvers (review npj 2026, s44335-026-00108-x);
+analog combinatorial-optimisation solvers (device-precision study, npj 2026); memristive reservoir
+computing; cellular neural networks after the U. Michigan 2026 demonstration.
