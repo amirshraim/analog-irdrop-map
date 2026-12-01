@@ -81,6 +81,7 @@ proper de-embedding test. This test also matters for paper 1.
 | 39 | train for the worst chips (yield / tail accuracy) instead of the average chip (uses our chip-family asset) | FAIL first: Notre Dame group, worst-case CiM accuracy and protections (arXiv 2207.07626, 2312.06137, 2603.03491) |
 | 40 | re-read or recompute only the inputs whose output margin is small (spend energy only where noise matters) | FAIL first: RACE-AIMC selective inference with certified error bounds (arXiv 2609.03149, Sep 2026); NOVA-CIM stochastic readout (2609.07059) |
 | 41 | errors cascade through autoregressive LLM decoding on analog chips | FAIL first: "Beyond Autoregression: Diffusion LM is all AIMC need" (arXiv 2611.32223, Nov 2026), measured on a 16-chip 28 nm eFlash cluster |
+| 43 | algorithmic increase of on-chip weight capacity (deep pass, `deep_pass_capacity.md`) | FAIL Q2-Q4: capacity gap ~1000x for 8 B LLMs (IBM: ~9 M weights per chip, 3-4 PCM per weight); algorithms can win at most ~4x (devices per weight); fixes owned by IBM (3D AIMC + MoE, Nat. Comput. Sci. 2025; ALBERT 2025), LRMP, Mackin 2022 |
 | 42 | test-time scaling (best-of-N / self-consistency) using analog read noise as free sample diversity | no prior art found, but FAIL feasibility and importance: needs LLM-scale reasoning evaluation (as row 6), impossible on 4 CPUs; the closest knob (denoising-step budget) is already in 2611.32223 |
 
 **Result of this round: none passes.** Every idea was either published in the last 15 months
