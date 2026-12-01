@@ -25,6 +25,8 @@ Contact: amirjshraim@gmail.com · [LinkedIn](https://www.linkedin.com/in/amirshr
 ## Install
 
 ```bash
+git clone https://github.com/amirshraim/analog-irdrop-map
+cd analog-irdrop-map
 pip install -r requirements.txt
 python -m pytest -q tests          # unit and physics tests (test_spice needs ngspice)
 ```
