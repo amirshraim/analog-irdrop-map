@@ -148,3 +148,40 @@ at strong IR drop (k 0.82), so I report no number for it.
 * What is kept: these numbers support paper 1's motivation (7 nm puts arrays at k 0.05-0.4, and
   the effect there is linear) and were sent to the paper-1 thread, together with Gao 2022 as a
   missing citation.
+
+## Reopened, 2026-12-01: exact de-embedding is not a fix at strong IR drop
+The FAIL above relied on two things: calibration as the simpler fix, and Gao et al. 2022's
+exact de-embedding. Neither covers 256-512-row arrays.
+* Exp 13 already showed that row x column calibration does not hold the baseline beyond k ~ 0.2.
+  The distortion there is linear but not separable.
+* **De-embedding test** (512 x 64, r 8e-4, k 0.41; half-normal weights; multiplicative
+  fixed-point solve of A(G) = c W with 0 <= G <= G_max):
+
+  | target scale c | residual |
+  |---|---|
+  | 0.3, 0.15, 0.05 | 0.82, 0.72, 0.41 (infeasible: far rows saturate at G_max) |
+  | 0.02 | 2e-4 |
+  | 0.005 | 9e-7 |
+
+  Feasible only at c <= 0.02, i.e. conductances shrunk to 2% of their range. Programming noise
+  is absolute (fraction of G_max), so this amplifies it about 50x. MVM error after
+  de-embedding, against one gain per column:
+
+  | programming noise σ | de-embedding | column gain |
+  |---|---|---|
+  | 0 | 0.0% | 10.5% |
+  | 1% | 12.9% | 10.5% |
+  | 5% | 87% | 10.5% |
+
+  So de-embedding is exact only for a noiseless chip.
+* **Physical reason.** For a column, the relevant quantity is r x rows x (total column current),
+  about r N^2 Ḡ / 2 ≈ 30 here, not k = r N. The far rows cannot be compensated within the
+  conductance range.
+
+**Revised decision: conditional PASS, run as Exp 17** (pre-registered H1-H4 in
+`experiments/exp17.py`). The test is ResNet-20 at 7 nm parameters (wire + driver), tiles of
+64-512 rows with all rows on, comparing noise+clip and chip-family training (DR-wide) under
+three calibrations against a small-IR reference.
+* The paper-worthy outcome is H3: 256-row full-wordline arrays within 1.5 points of the
+  reference, which makes PWA unnecessary.
+* If H3 fails, the candidate fails.
