@@ -69,3 +69,78 @@ Remaining dev checks before pre-registering Exp 18:
 3. End-to-end GPT-2 perplexity: all layers programmed naive vs feedback.
 4. A measured programming-error statistic as the noise model (IBM GDP Zenodo 12621438;
    aihwkit PCM).
+
+## Dev checks 1-4 (2026-12-01, `experiments/dev48/dev49b-e.py`)
+Setup: GPT-2 small, all 48 linear layers programmed. Calibration: 4096 tokens; evaluation: 8192
+disjoint tokens.
+
+**Checks 1-3, simplified noise (uniform σ = 2% of column max).**
+| programming | perplexity (digital 43.4) |
+|---|---|
+| naive | 60.6 / 97.0 |
+| feedback, exact read-back | 45.3 / 46.1 |
+| feedback, 1% read-back noise | 46.5 / 49.5 |
+
+Clipping the shifted targets to ±wmax changes nothing.
+
+**Check 4, measured IBM PCM programming-noise model** (aihwkit PCMLikeNoiseModel polynomial,
+single differential pair, gmax 25 µS; verified from the aihwkit source). Perplexity alone is
+too noisy here: on this text the naive model is sometimes *below* digital. The primary metric
+is therefore KL(digital ‖ analog) per token, plus top-1 agreement with digital. Three seeds,
+16 x 512 tokens.
+| noise scale | programming | KL | top-1 agreement |
+|---|---|---|---|
+| 1x (measured) | naive | 0.115 / 0.094 / 0.099 | 0.806 / 0.811 / 0.801 |
+| 1x | feedback, exact read-back | 0.039 / 0.044 / 0.038 | 0.885 / 0.881 / 0.878 |
+| 1x | feedback, 1% gmax read-back noise | 0.070 / 0.066 / 0.066 | 0.840 / 0.854 / 0.847 |
+| 2x (looser verify) | naive | 0.520 / 0.495 / 0.501 | 0.606 / 0.609 / 0.601 |
+| 2x | feedback, exact | 0.218 / 0.231 / 0.224 | 0.745 / 0.737 / 0.743 |
+| 2x | feedback, 1% read-back | 0.387 / 0.282 / 0.291 | 0.678 / 0.704 / 0.704 |
+
+**Reading.**
+* At measured PCM noise, feedback cuts KL **2.5x** with exact read-back and **1.5x** with 1%
+  read-back noise. The gain is consistent across all seeds.
+* Read-back precision is the main limiter. This makes the read-back budget (averaging,
+  Hadamard verify as in HARP) a central part of the method.
+* The deployment-time claim is NOT yet supported: feedback at 2x looser noise (KL 0.22) does
+  not reach naive at 1x (0.10).
+
+## Decision after dev checks: PASS → Exp 18 (pre-registration below)
+
+# Exp 18 pre-registration (written before any confirmatory run)
+**Models.**
+* GPT-2 small (124 M).
+* Qwen2.5-0.5B (a modern LLM; feasible on 4 CPUs).
+
+**Data.**
+* Calibration: WikiText-2 train, 128 x 512 tokens.
+* Evaluation: WikiText-2 test, 32 x 512 tokens.
+* Cross-domain check: calibrate on Shakespeare, evaluate on WikiText.
+
+**Noise.**
+* Programming: aihwkit PCM programming model (measured), scales 1x and 2x.
+* Read-back noise: 0, 0.5% and 1% of gmax, with k-read averaging (k = 1, 4).
+* Read noise and drift at evaluation are exploratory only.
+
+**Methods.**
+* Naive independent programming.
+* Feedback (ours).
+* Random-Hadamard rotation alone, and rotation + feedback.
+* Diagonal-importance allocation in the style of IDPEA (equal mean tolerance), alone and
+  combined with feedback.
+
+**Seeds.** 3 per configuration.
+
+**Primary metric:** KL(digital ‖ analog) per token. Secondary: top-1 agreement, perplexity.
+
+**Hypotheses (each must hold on both models, in every seed, unless stated).**
+* **H1.** 1x noise, exact read-back: feedback reduces KL by ≥ 2x vs naive.
+* **H2.** 1x noise, 1% read-back noise with k = 4 averaging: KL reduced by ≥ 1.5x.
+* **H3.** Rotation + feedback beats rotation alone by ≥ 1.5x in KL (composability with
+  2611.08693-style rotations).
+* **H4.** Cross-domain calibration keeps ≥ 70% of the in-domain KL reduction.
+* **H5 (deployment time).** Feedback at 1.5x noise reaches KL ≤ naive at 1x, i.e. a looser
+  write-verify tolerance at equal quality. Dev data suggest this may fail at 2x; 1.5x is the
+  pre-registered test.
+
+Failed hypotheses stay in the report.
