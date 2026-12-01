@@ -197,6 +197,7 @@ Exp 12 & ResNet-20 & family anchored to real chips & H3 pass; H1, H2, H4 fail \\
 Exp 13 & ResNet-20 & design map over $k$ & H2 pass; H1, H3 fail \\
 Exp 14 & ResNet-20 & explicit 8-bit ADC on the map & H1--H4 pass \\
 Exp 16 & ResNet-20 & family training on 128-row arrays, equal hardware & H1, H3 pass; H2 fail \\
+Exp 17 & ResNet-20 & 7\,nm wires and 500\,\si{\ohm} drivers, 64--512 rows & H1, H2, H4 pass; H3 fail \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -440,6 +441,17 @@ CIFAR-10 against FeFET at $128\times128$ and $256\times256$ arrays, largely thro
 resistance, and recovers with partial wordline activation, which costs extra ADC
 cycles~\cite{victor2025comparative}. The question this paper asks therefore becomes practical
 with scaling, even though it is not for today's chips.
+
+We tested these 7\,nm parameters directly (Exp 17, pre-registered): $r = 7.5\times10^{-4}$, a
+500\,\si{\ohm} row driver ($0.025$ in units of $1/\gmax$), all rows on, the same networks as in
+Exp 13 (not retrained for the driver), 5 seeds $\times$ 3 chips. With row-by-column calibration,
+noise+clip keeps 88.9 and 88.5\% on 64- and 128-row arrays, within 0.8 points of a NeuRRAM-like
+reference (89.3\%), and the driver costs 0.3 points after calibration. So, in our model, the large
+published losses at 128 rows~\cite{victor2025comparative} are removed by calibration. At 256 rows
+both methods lose about 5.5 points (83.5 and 83.8\%). At 512 rows noise+clip falls to 41.8\% and
+DR-wide keeps 74.9\%, a difference of $+33.1$ [$30.8$, $35.4$] points, still 14 points below the
+reference. At a scaled node, a common array height thus lies in the region where family training
+wins by a large margin.
 
 \paragraph{IR drop outside the crossbar.} This does not mean that IR drop is harmless on real
 chips. NeuRRAM measured 83.67\% for ResNet-20 on CIFAR-10, 3.36 points below its 4-bit software

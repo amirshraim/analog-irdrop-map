@@ -53,6 +53,7 @@ and the figures can be rerun in seconds without any training.
 | §5.5 8-bit ADC, Exp 14 | `python -m experiments.exp14 eval`, `judge` | `exp14_eval.jsonl`, `exp14.json` | ~1-1.5 h |
 | Table 4, shorter arrays (counts) | computed in the paper from the ResNet-20 layer shapes | | |
 | Table 5, family training on 128-row arrays, Exp 16 | `python -m experiments.exp16 train`, `eval`, `judge` | `exp16_eval.jsonl`, `exp16.json` | ~3-4 h |
+| §5.7 7 nm arrays, Exp 17 | `python -m experiments.exp17 eval`, `judge` (after Exp 10 + 12 train) | `exp17_eval.jsonl`, `exp17.json` | ~1 h |
 | Figures | `python paper/arxiv/make_figs.py` | `paper/arxiv/figs/` | seconds |
 | PDF | `cd paper/arxiv && latexmk -pdf main.tex` | `main.pdf` | seconds |
 
@@ -70,5 +71,5 @@ report/         detailed lab reports per experiment (EXP10-16.md, REPORT.md for 
 research/       literature map, novelty check, notes for the next research line
 ```
 
-`experiments/exp15.py`, `exp17.py`, `dev17_7nm.py`, `cim/rotate.py` and `research/premortem_*.md` belong to the next research
-line (drift compensation) and are not used by the paper.
+`experiments/exp15.py`, `dev17_7nm.py`, `cim/rotate.py` and `research/premortem_*.md` belong to the next research
+line and are not used by the paper.
