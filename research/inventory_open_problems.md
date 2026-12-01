@@ -39,3 +39,9 @@ Q4 a result worth a paper. Details for rows 1-3 are in premortem_drift_no_online
 Still to check: analog differential-equation solvers (review npj 2026, s44335-026-00108-x);
 analog combinatorial-optimisation solvers (device-precision study, npj 2026); memristive reservoir
 computing; cellular neural networks after the U. Michigan 2026 demonstration.
+
+## Widened search, 2026-12-01
+| # | candidate | Q1 real, quantified | Q2 simpler fix | Q3 novel | decision |
+|---|---|---|---|---|---|
+| 17 | calibration-aware crossbar design rules at 7 nm (arXiv 2307.04261/2408.05857) | yes, k 0.05-0.4 | yes: the effect is linear and mostly a driver gain; calibration / exact de-embedding (Gao TED 2022) fix it | narrow | FAIL Q2/Q4 (dev check, `experiments/dev17_7nm.py`) |
+| 18 | analog MIMO beamforming at "gigantic" scale (Nerini & Clerckx, arXiv 2504.07477, MiLAC: 4096-port microwave networks, ideal model, no non-idealities) | no real chip; microwave network, not a resistive crossbar | — | yes, but it is a microwave physics problem we cannot validate (no measured data, no circuit referee like ngspice for distributed RF parasitics at that scale) | FAIL Q1 / verifiability |
