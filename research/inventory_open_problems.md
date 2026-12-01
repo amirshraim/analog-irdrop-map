@@ -111,4 +111,4 @@ fabrication-to-modeling database, arXiv 2609.01500). Goal: find an overlooked, m
 behaviour that today's training or calibration methods assume away, then check it with the
 same checklist.
 | 48 | reproducible / deterministic LLM inference on analog+digital hybrids | FAIL Q2-feasibility/Q4 after dev check: 0/16 sequences reproducible at 0.5% read noise (real problem), but no algorithmic lever beats n x read averaging; shared-offset replicable rounding needs grid ≈ 4000σ (`premortem_48_reproducible_hybrid_inference.md`) |
-| 49 | activation-aware error-feedback programming (GPTQ/OBS-style compensation of known programming errors) | CONDITIONAL PASS: layer-output error 1.5-9x lower in dev check; closest prior art IDPEA (Nov 2026, diagonal importance only); 4 dev checks pending (`premortem_49_activation_aware_programming.md`) |
+| 49 | activation-aware error-feedback programming | FAIL (kill gate): one pass cuts layer error 3-10x, but IBM GDP (patented) matches it with ~10-30 extra pulse passes and reaches a lower floor; at best ~2x faster deployment, not great |

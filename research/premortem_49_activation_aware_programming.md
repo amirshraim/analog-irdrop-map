@@ -186,3 +186,32 @@ These are reviewer concerns raised after Exp 18 started. Exp 18 continues unchan
 
 **If H6 or H7 fails, the candidate fails Q2** (IBM's GDP already solves the problem at
 acceptable cost), and the loop moves to idea 50.
+
+# Kill-gate result (2026-12-01 ~19:20 UTC): FAIL, idea dropped
+Amir's bar: only great work. Kill gate, set before the test: if IBM's GDP matches our one-pass
+quality for less than 5x our programming cost, drop the idea.
+
+**Test.** `experiments/exp18/gdp_test.py` (output in `gdp_test_out.jsonl`).
+* Three GPT-2 layers. Real activations: 8192 calibration tokens, 4096 disjoint evaluation
+  tokens.
+* Initial state: measured PCM programming noise.
+* GDP: one stochastic SET pulse per device per iteration, with the measured PCM pulse model
+  (aihwkit PCMPresetDevice), batch 256, 1% output read noise.
+
+| layer | naive | feedback (exact / 0.5% read-back) | GDP-random, best lr: 10 / 30 / 100 iterations |
+|---|---|---|---|
+| h5.attn.c_proj | 0.0170 | 0.0043 / 0.0048 | 0.0057 / 0.0017 / 0.0014 |
+| h5.mlp.c_fc | 0.0034 | 0.0010 / 0.0011 | 0.0012 / 0.0003 / 0.0003 |
+| h11.mlp.c_proj | 0.0111 | 0.0011 / 0.0017 | 0.0060 / 0.0042 / 0.0037 |
+
+**Reading.**
+* GDP with *random* inputs matches our one-pass result after about 10-30 extra pulse passes in
+  two of three layers, and then goes *below* it (its floor is lower).
+* In the third layer our result stays better than GDP's floor.
+* The saving is about 10-30 pulse passes on top of the initial iterative programming. That is
+  at best about a 2x faster deployment, not ≥ 5x, and the final quality is not better.
+* My GDP with *real* inputs was unstable (outlier activations, untuned step size). This does
+  not change the verdict, because GDP-random is already enough.
+
+**Decision.** Useful but not great. FAIL under Amir's bar; the idea is dropped. Exp 18 was
+stopped before any confirmatory result; no H1-H9 outcome is claimed.

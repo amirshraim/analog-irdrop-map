@@ -1,0 +1,120 @@
+{"layer": "transformer.h.5.attn.c_proj", "method": "naive", "err": 0.016989}
+{"layer": "transformer.h.5.attn.c_proj", "method": "feedback_exact", "err": 0.004269}
+{"layer": "transformer.h.5.attn.c_proj", "method": "feedback_rb0.5%", "err": 0.004773}
+{"layer": "transformer.h.5.attn.c_proj", "method": "feedback_rb1%", "err": 0.00625}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-random lr=0.1", "iters": 1, "err": 0.016593}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-random lr=0.1", "iters": 3, "err": 0.016191}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-random lr=0.1", "iters": 10, "err": 0.014768}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-random lr=0.1", "iters": 30, "err": 0.011772}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-random lr=0.1", "iters": 100, "err": 0.005758}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-random lr=0.1", "iters": 300, "err": 0.00176}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-random lr=0.5", "iters": 1, "err": 0.015825}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-random lr=0.5", "iters": 3, "err": 0.014085}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-random lr=0.5", "iters": 10, "err": 0.009149}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-random lr=0.5", "iters": 30, "err": 0.003476}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-random lr=0.5", "iters": 100, "err": 0.00142}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-random lr=0.5", "iters": 300, "err": 0.001477}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-random lr=2.0", "iters": 1, "err": 0.015174}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-random lr=2.0", "iters": 3, "err": 0.012458}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-random lr=2.0", "iters": 10, "err": 0.005684}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-random lr=2.0", "iters": 30, "err": 0.001695}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-random lr=2.0", "iters": 100, "err": 0.001563}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-random lr=2.0", "iters": 300, "err": 0.001647}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-real lr=0.1", "iters": 1, "err": 0.009387}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-real lr=0.1", "iters": 3, "err": 0.008432}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-real lr=0.1", "iters": 10, "err": 0.007346}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-real lr=0.1", "iters": 30, "err": 0.006386}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-real lr=0.1", "iters": 100, "err": 0.005639}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-real lr=0.1", "iters": 300, "err": 0.005551}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-real lr=0.5", "iters": 1, "err": 0.016933}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-real lr=0.5", "iters": 3, "err": 0.016978}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-real lr=0.5", "iters": 10, "err": 0.015328}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-real lr=0.5", "iters": 30, "err": 0.015859}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-real lr=0.5", "iters": 100, "err": 0.017264}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-real lr=0.5", "iters": 300, "err": 0.025}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-real lr=2.0", "iters": 1, "err": 0.021524}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-real lr=2.0", "iters": 3, "err": 0.020776}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-real lr=2.0", "iters": 10, "err": 0.01758}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-real lr=2.0", "iters": 30, "err": 0.017508}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-real lr=2.0", "iters": 100, "err": 0.019902}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP-real lr=2.0", "iters": 300, "err": 0.033275}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "naive", "err": 0.003403}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "feedback_exact", "err": 0.001047}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "feedback_rb0.5%", "err": 0.001128}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "feedback_rb1%", "err": 0.00137}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-random lr=0.1", "iters": 1, "err": 0.003369}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-random lr=0.1", "iters": 3, "err": 0.00331}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-random lr=0.1", "iters": 10, "err": 0.003123}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-random lr=0.1", "iters": 30, "err": 0.002648}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-random lr=0.1", "iters": 100, "err": 0.001539}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-random lr=0.1", "iters": 300, "err": 0.000496}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-random lr=0.5", "iters": 1, "err": 0.003259}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-random lr=0.5", "iters": 3, "err": 0.002976}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-random lr=0.5", "iters": 10, "err": 0.002213}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-random lr=0.5", "iters": 30, "err": 0.00105}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-random lr=0.5", "iters": 100, "err": 0.000305}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-random lr=0.5", "iters": 300, "err": 0.000266}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-random lr=2.0", "iters": 1, "err": 0.003088}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-random lr=2.0", "iters": 3, "err": 0.002514}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-random lr=2.0", "iters": 10, "err": 0.001185}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-random lr=2.0", "iters": 30, "err": 0.000311}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-random lr=2.0", "iters": 100, "err": 0.000275}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-random lr=2.0", "iters": 300, "err": 0.000277}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-real lr=0.1", "iters": 1, "err": 0.002307}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-real lr=0.1", "iters": 3, "err": 0.001911}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-real lr=0.1", "iters": 10, "err": 0.001548}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-real lr=0.1", "iters": 30, "err": 0.001176}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-real lr=0.1", "iters": 100, "err": 0.00077}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-real lr=0.1", "iters": 300, "err": 0.000499}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-real lr=0.5", "iters": 1, "err": 0.002281}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-real lr=0.5", "iters": 3, "err": 0.002292}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-real lr=0.5", "iters": 10, "err": 0.001863}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-real lr=0.5", "iters": 30, "err": 0.001666}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-real lr=0.5", "iters": 100, "err": 0.00159}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-real lr=0.5", "iters": 300, "err": 0.00215}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-real lr=2.0", "iters": 1, "err": 0.002993}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-real lr=2.0", "iters": 3, "err": 0.002934}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-real lr=2.0", "iters": 10, "err": 0.002821}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-real lr=2.0", "iters": 30, "err": 0.002712}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-real lr=2.0", "iters": 100, "err": 0.002912}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP-real lr=2.0", "iters": 300, "err": 0.00572}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "naive", "err": 0.011053}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "feedback_exact", "err": 0.001093}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "feedback_rb0.5%", "err": 0.001723}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "feedback_rb1%", "err": 0.003686}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-random lr=0.1", "iters": 1, "err": 0.011041}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-random lr=0.1", "iters": 3, "err": 0.01068}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-random lr=0.1", "iters": 10, "err": 0.009909}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-random lr=0.1", "iters": 30, "err": 0.008039}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-random lr=0.1", "iters": 100, "err": 0.004246}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-random lr=0.1", "iters": 300, "err": 0.003283}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-random lr=0.5", "iters": 1, "err": 0.010964}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-random lr=0.5", "iters": 3, "err": 0.00976}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-random lr=0.5", "iters": 10, "err": 0.006037}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-random lr=0.5", "iters": 30, "err": 0.004248}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-random lr=0.5", "iters": 100, "err": 0.003705}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-random lr=0.5", "iters": 300, "err": 0.00465}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-random lr=2.0", "iters": 1, "err": 0.010731}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-random lr=2.0", "iters": 3, "err": 0.009183}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-random lr=2.0", "iters": 10, "err": 0.006852}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-random lr=2.0", "iters": 30, "err": 0.006835}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-random lr=2.0", "iters": 100, "err": 0.006523}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-random lr=2.0", "iters": 300, "err": 0.011828}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-real lr=0.1", "iters": 1, "err": 0.037714}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-real lr=0.1", "iters": 3, "err": 0.048451}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-real lr=0.1", "iters": 10, "err": 0.05602}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-real lr=0.1", "iters": 30, "err": 0.053476}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-real lr=0.1", "iters": 100, "err": 0.059146}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-real lr=0.1", "iters": 300, "err": 0.066499}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-real lr=0.5", "iters": 1, "err": 0.091992}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-real lr=0.5", "iters": 3, "err": 0.083373}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-real lr=0.5", "iters": 10, "err": 0.039739}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-real lr=0.5", "iters": 30, "err": 0.042088}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-real lr=0.5", "iters": 100, "err": 0.04566}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-real lr=0.5", "iters": 300, "err": 0.073546}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-real lr=2.0", "iters": 1, "err": 0.10431}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-real lr=2.0", "iters": 3, "err": 0.107691}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-real lr=2.0", "iters": 10, "err": 0.031553}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-real lr=2.0", "iters": 30, "err": 0.040419}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-real lr=2.0", "iters": 100, "err": 0.046376}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP-real lr=2.0", "iters": 300, "err": 0.075222}
