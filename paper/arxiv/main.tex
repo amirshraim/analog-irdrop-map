@@ -38,17 +38,18 @@ solver matches ngspice to $2\times10^{-7}$. With the exact solver we then map, o
 strength $k$ (wire-to-device conductance ratio times rows per bit line), when IR drop affects
 ResNet-20 on CIFAR-10 and which remedy works: noise injection with weight clipping (the standard
 recipe), per-chip calibration, shorter arrays, and chip-family training, in which the network is
-trained against a newly drawn random chip every few steps. All comparisons are pre-registered,
-with 5 seeds and 95\% confidence intervals. Chips built for analog AI today sit at
-$k \approx 0.0005$--$0.01$; there, the standard recipe suffices and family training costs 0.7--2
+trained against a newly drawn random chip every few steps. Comparisons are pre-registered (5 seeds,
+95\% confidence intervals). Crossbar wires of chips built for analog AI today
+give $k \approx 0.0005$--$0.01$; there, the standard recipe suffices and family training costs 0.7--2
 points. With row-by-column calibration, the standard recipe stays better up to $k \approx 0.2$.
 Family training wins only at $k \ge 0.4$ on 512-row arrays (+28 and +45 points), or from
 $k \approx 0.05$ when only label-free per-column recalibration is available. Splitting columns
-into 128-row arrays with the standard recipe beats family training at every wire resistance we
-tested, at
-2.2 times more ADC conversions. An explicit 8-bit ADC changes none of these comparisons by more
+into shorter arrays is the strongest single remedy (128-row arrays beat family training on
+512-row arrays at every wire resistance tested, at 2.2 times more ADC conversions), but the two
+are complementary: at equal hardware cost on 128-row arrays, family training still adds $+4$ and
+$+37$ points at $k = 0.41$ and $0.82$. An explicit 8-bit ADC changes none of these comparisons by more
 than 0.2 points. The result is a negative result for today's chips, and a map of where this
-changes.
+changes, for example with wires scaled to a 7\,nm process.
 \end{abstract}
 
 \section{Introduction}
@@ -80,8 +81,9 @@ extension, not as the main contribution. The contributions are:
   \item a design map over $k = r \times \text{rows}$ that says where IR drop matters for a
         network and which remedy wins there, placed against the parameters of real chips
         (Section~\ref{sec:map});
-  \item a fair comparison with the simplest hardware fix, shorter arrays, including its cost in
-        ADC conversions (Section~\ref{sec:tiling});
+  \item a comparison with the simplest hardware fix, shorter arrays, including its cost in ADC
+        conversions, and a test of family training on top of it at equal hardware cost
+        (Section~\ref{sec:tiling});
   \item a clear negative result: on chips built for analog AI today, no IR-drop-specific
         training is needed.
 \end{itemize}
@@ -194,6 +196,7 @@ Exp 11 & arrays & ngspice referee; real-chip parameters & H1--H3 pass \\
 Exp 12 & ResNet-20 & family anchored to real chips & H3 pass; H1, H2, H4 fail \\
 Exp 13 & ResNet-20 & design map over $k$ & H2 pass; H1, H3 fail \\
 Exp 14 & ResNet-20 & explicit 8-bit ADC on the map & H1--H4 pass \\
+Exp 16 & ResNet-20 & family training on 128-row arrays, equal hardware & H1, H3 pass; H2 fail \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -354,9 +357,43 @@ noise+clip on 128-row arrays is more accurate than family training on 512-row ar
 26.5 points. The price is hardware: 59 instead of 25 arrays with their periphery, and 2.2 times
 more ADC conversions per image. ADCs are a large share of the energy and area of analog
 accelerators, but we do not model energy or area, so we report the count and not a cost.
-Family training is therefore not the remedy of choice when the array height can be chosen. It is
-an option only when the height is fixed, for example by an existing chip or by a strict ADC
-budget, and the row-by-column calibration is not available.
+Shortening the arrays is therefore the first remedy when the array height can be chosen.
+
+\paragraph{Family training on top of short arrays (Exp 16).} The comparison above is not at equal
+hardware cost, and the DR-wide network was trained on 256- and 512-row arrays only. We therefore
+trained a family for 128-row arrays (DR-128: $r \sim \log U[10^{-6}, 8\times10^{-3}]$, all else as
+DR-wide) and compared it with noise+clip \emph{on the same 128-row arrays}, i.e.\ with the same
+number of arrays and ADC conversions, extending $r$ until even 128-row arrays suffer
+(Table~\ref{tab:exp16}; new networks, new chips, hypotheses committed before training). Family
+training adds $+4.2$ [$3.6$, $4.9$] points at $k = 0.41$ and $+37.3$ [$33.0$, $41.5$] at $k = 0.82$
+(pre-registered H1 passes). It costs $1.5$ [$1.0$, $2.0$] points on a NeuRRAM-like chip, more than
+the 1.0 we allowed (H2 fails). The retrained noise+clip networks reproduce Exp 13 within 1.0 point
+(H3 passes: 88.8 vs 88.8 and 85.7 vs 86.7). So the two remedies are complementary rather than
+competing: shorten the arrays first, and if $k$ is still about 0.4 or more at the shortest
+affordable height, family training adds accuracy at no hardware cost. As in Exp 13, the gain at
+equal $k$ is smaller on shorter arrays ($+4.2$ on 128 rows against $+28.4$ on 512 rows at
+$k = 0.41$). We did not test arrays shorter than 128 rows.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Exp 16: family training trained for and evaluated on 128-row arrays, against noise+clip
+on the same arrays (equal hardware cost). Accuracy in \%, 1\% read noise, each method with its best
+calibration; $\Delta$ with paired 95\% CI over 5 seeds (3 chips per seed).}
+\label{tab:exp16}
+\begin{tabular}{@{}lrrrll@{}}
+\toprule
+chip & $k$ & noise+clip & DR-128 & $\Delta$, best calibration & $\Delta$, recal only \\
+\midrule
+ideal & 0 & 90.6 & 89.0 & $-1.5$ [$-2.6, -0.5$] & $-1.6$ [$-2.7, -0.5$] \\
+$r = 2\times10^{-5}$ & 0.003 & 89.2 & 87.7 & $-1.5$ [$-2.0, -1.0$] & $-1.5$ [$-2.0, -1.0$] \\
+$r = 8\times10^{-4}$ & 0.10 & 88.8 & 87.4 & $-1.4$ [$-2.2, -0.6$] & $+7.0$ [$+5.7, +8.3$] \\
+$r = 1.6\times10^{-3}$ & 0.20 & 85.7 & 86.2 & $+0.5$ [$-0.6, +1.6$] & $+24.3$ [$+22.9, +25.7$] \\
+$r = 3.2\times10^{-3}$ & 0.41 & 76.4 & 80.6 & $+4.2$ [$+3.6, +4.9$] & $+45.8$ [$+43.5, +48.2$] \\
+$r = 6.4\times10^{-3}$ & 0.82 & 29.5 & 66.8 & $+37.3$ [$+33.0, +41.5$] & $+48.2$ [$+43.5, +52.9$] \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Relevance for today's chips}\label{sec:relevance}
 
@@ -429,8 +466,10 @@ with simpler remedies, here calibration and shorter arrays, and should be compar
 equal hardware budget. Third, the parameters of real chips should be placed on the map before a
 method is claimed to help.
 
-Family training remains a possible tool if designs move to higher conductance or taller arrays,
-for speed, signal level or density, with a fixed array height and without per-row calibration.
+Family training becomes useful where IR drop stays strong after the arrays have been made as short
+as the budget allows: with higher device conductance, taller arrays for density, or the much
+higher wire resistance of scaled processes (Section~\ref{sec:relevance}). There it adds accuracy
+without extra hardware, at a cost of about 1.5 points on chips with weak IR drop.
 
 \section{Limitations}
 

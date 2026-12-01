@@ -19,8 +19,8 @@ Contact: amirjshraim@gmail.com · [LinkedIn](https://www.linkedin.com/in/amirshr
    random chip family fixes it.
 3. Chips built for analog AI today sit at k ~ 0.0005-0.01, where wire IR drop is too weak to
    change how the network should be trained (a negative result).
-4. Shorter arrays are the strongest remedy when the array height can be chosen; Exp 16 tests
-   whether family training adds anything on top of them at equal hardware cost.
+4. Shorter arrays are the strongest single remedy; on top of them, at equal hardware cost,
+   family training still adds +4 and +37 points at k 0.41 and 0.82 (Exp 16).
 
 ## Install
 
@@ -52,7 +52,7 @@ and the figures can be rerun in seconds without any training.
 | Fig. 2, Table 3 (design map), Exp 13 | `python -m experiments.exp13 eval`, `judge` (after Exp 10 + 12 train) | `exp13_eval.jsonl`, `exp13.json` | ~1-1.5 h |
 | §5.5 8-bit ADC, Exp 14 | `python -m experiments.exp14 eval`, `judge` | `exp14_eval.jsonl`, `exp14.json` | ~1-1.5 h |
 | Table 4, shorter arrays (counts) | computed in the paper from the ResNet-20 layer shapes | | |
-| §5.6 family training on 128-row arrays, Exp 16 | `python -m experiments.exp16 train`, `eval`, `judge` | `exp16_eval.jsonl`, `exp16.json` | ~3-4 h |
+| Table 5, family training on 128-row arrays, Exp 16 | `python -m experiments.exp16 train`, `eval`, `judge` | `exp16_eval.jsonl`, `exp16.json` | ~3-4 h |
 | Figures | `python paper/arxiv/make_figs.py` | `paper/arxiv/figs/` | seconds |
 | PDF | `cd paper/arxiv && latexmk -pdf main.tex` | `main.pdf` | seconds |
 
@@ -65,7 +65,7 @@ experiments/    one script per experiment (exp0 ... exp16); docstring = pre-regi
 results/        raw results (*.jsonl per chip, *.json summaries, logs, figures)
 tests/          physics and unit tests, including the ngspice comparison
 paper/arxiv/    LaTeX source, figures, compiled PDF, arXiv upload package
-report/         detailed lab reports per experiment (EXP10-14.md, REPORT.md for Exp 5-9),
+report/         detailed lab reports per experiment (EXP10-16.md, REPORT.md for Exp 5-9),
                 chronological lab notebook, Arabic summaries
 research/       literature map, novelty check, notes for the next research line
 ```
