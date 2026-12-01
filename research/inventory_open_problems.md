@@ -73,3 +73,24 @@ proper de-embedding test. This test also matters for paper 1.
 | 30 | skip ADC conversions for outputs a ReLU will zero (sign detect first) | FAIL first: ReLU-aware / early-termination ADC macros and patents exist (e.g. US 12705474; arXiv 2307.05944) |
 | 31 | dithered / stochastic low-bit ADCs for CIM | FAIL first: StoX-Net (2407.12378), column-wise partial-sum quantisation (2502.07842), RAELLA (ISCA 2023) |
 | 32 | chip-family (transferable) training for photonic meshes | FAIL first: "Transferable Learning on Analog Hardware" (2210.06632); imperfection-agnostic local learning on MZI meshes (2401.03564) |
+
+## Round of 2026-12-01 (afternoon): first-principles ideas, last-12-months check first
+| # | candidate (origin) | verdict |
+|---|---|---|
+| 38 | looped / weight-tied models to beat the analog capacity limit (first principles: on an analog chip, parameters cost area and programming, while re-using a tile costs only time) | FAIL first: IBM already ran weight-shared ALBERT on its 14 nm PCM chip (7.1 M weights shared across 12 layers, Nat. Commun. 2025, 10.1038/s41467-025-63794-4); TIDAL-Net, time-multiplexed layer reuse for physical NNs (arXiv 2511.00044). The remaining sub-question (the same static programming error repeats in every loop) is a workshop-sized note inside IBM's own area |
+| 39 | train for the worst chips (yield / tail accuracy) instead of the average chip (uses our chip-family asset) | FAIL first: Notre Dame group, worst-case CiM accuracy and protections (arXiv 2207.07626, 2312.06137, 2603.03491) |
+| 40 | re-read or recompute only the inputs whose output margin is small (spend energy only where noise matters) | FAIL first: RACE-AIMC selective inference with certified error bounds (arXiv 2609.03149, Sep 2026); NOVA-CIM stochastic readout (2609.07059) |
+| 41 | errors cascade through autoregressive LLM decoding on analog chips | FAIL first: "Beyond Autoregression: Diffusion LM is all AIMC need" (arXiv 2611.32223, Nov 2026), measured on a 16-chip 28 nm eFlash cluster |
+| 42 | test-time scaling (best-of-N / self-consistency) using analog read noise as free sample diversity | no prior art found, but FAIL feasibility and importance: needs LLM-scale reasoning evaluation (as row 6), impossible on 4 CPUs; the closest knob (denoising-step budget) is already in 2611.32223 |
+
+**Result of this round: none passes.** Every idea was either published in the last 15 months
+(three of five in Sep-Nov 2026) or needs LLM-scale compute.
+
+**What this tells us about the method.** 42 candidates, 0 survivors. Desk search for unclaimed
+problems in a field where IBM, HKU, Milan, Notre Dame and others publish monthly has a very low
+yield; the decisive prior art is almost always under 12 months old.
+
+**Next step (decided).** One deep first-principles pass on a single bottleneck, as was done for
+the ADC: on-chip *capacity* (devices per weight and tiles per model), which is the binding limit
+for analog LLMs (IBM's ALBERT needed 28.3 M devices for 7.1 M weights, i.e. 4 per weight). No
+experiment until a candidate passes the checklist in `LESSONS_finding_first_and_important.md`.
