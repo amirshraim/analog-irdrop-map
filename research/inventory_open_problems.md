@@ -59,3 +59,12 @@ k 0.19-0.38 plus the driver. The Q2 question therefore reduces to one test: does
 de-embedding (Gao et al., TED 2022) work at k >= 0.4 under programming noise? My first quick
 implementation did not converge (residual 0.5-0.8 at k 0.41/0.82). Status: OPEN, pending a
 proper de-embedding test. This test also matters for paper 1.
+
+## New bar (Amir, 2026-12-01): first AND important; workshop-level results are rejected; the topic must differ from IR drop
+| # | candidate | verdict |
+|---|---|---|
+| 24 | analog CAM for tree models, variation-aware training | FAIL first: HKU (Can Li) ACTIVAR, arXiv 2611.26567 (Nov 2026), already trains with a fuzzy-boundary variation-enhanced method; the Jülich/HKU Perspective 2610.09980 names hardware-aware learning as their own direction |
+| 25 | Kolmogorov-Arnold networks on analog hardware | FAIL first: several 2025-26 implementations (MAKAN; TU Dresden CIM accelerator; van der Wiel group 2602.07518; 2510.23638) |
+| 26 | certified / formally verified robustness of analog NNs to device mismatch | FAIL first: TUM / Frankfurt, polynomial zonotopes (arXiv 2605.10474, 2025-26) |
+| 27 | hardware-aware learning on discrete p-bit hardware | FAIL first: in-situ hardware-aware learning chips (2504.14070), sMTJ Boltzmann learning, p-bit variation compensation (Micromachines 2025) |
+| 28 | continuous-variable thermodynamic computers (Normal Computing SPU: 8 coupled RLC cells on a measured PCB, arXiv 2312.04836 / Nat. Commun. 2025) under unknown component mismatch | OPEN, being checked. Measured mismatch is large (fitted L 0.9-2.2 µH across cells, coupling up to 2x below nominal), and their error mitigation ("Thermies", 2401.16231) treats known precision rounding, not unknown mismatch. Stated future work: non-Gaussian sampling, diffusion models. Still to read: 2607.00170 (rate-limited), and any later calibration work |
