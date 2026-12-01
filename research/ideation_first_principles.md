@@ -26,6 +26,8 @@ F1 and F3 are on the IR-drop topic, so they go to paper 1 or a follow-up, not to
 | random unprogrammed arrays + digital training | 3 first | HKU random-RRAM deep ELM (Nat. Commun. 2025) |
 | predict a chip's DNN accuracy from a few production-test measurements (binning) | 3 first | "alternative test" of analog crossbars for DNNs (Georgia Tech, NSF par 10358563) |
 | state-space models (Mamba/S4) on analog CIM | 3 first | HPD (2508.11935), IMSSA (2412.20215), QS4D (2507.06079) |
+| heavy-tailed (non-Gaussian) programming errors break Gaussian HWA training | 3 first | HWA studies with measured distributions (Rasch et al. 2302.08469; TiO2 ex-situ transfer 2305.18495; 2603.03491) |
+| blind / decision-directed recalibration from inference traffic (comms channel-tracking transfer) | 2-3 | drift-without-reads was already shown to be a small cost (candidate 1); test-time adaptation on CIM is benchmarked (Georgia Tech) |
 | Exp 17 (7 nm full-wordline arrays) | run | H3 failed: 256 rows lose 5.5 points; closed (report/EXP17.md) |
 
 ## Next
