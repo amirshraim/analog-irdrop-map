@@ -112,3 +112,6 @@ behaviour that today's training or calibration methods assume away, then check i
 same checklist.
 | 48 | reproducible / deterministic LLM inference on analog+digital hybrids | FAIL Q2-feasibility/Q4 after dev check: 0/16 sequences reproducible at 0.5% read noise (real problem), but no algorithmic lever beats n x read averaging; shared-offset replicable rounding needs grid ≈ 4000σ (`premortem_48_reproducible_hybrid_inference.md`) |
 | 49 | activation-aware error-feedback programming | FAIL (kill gate): one pass cuts layer error 3-10x, but IBM GDP (patented) matches it with ~10-30 extra pulse passes and reaches a lower floor; at best ~2x faster deployment, not great |
+| 50 | temporal delta inference on analog CIM (compute W·Δx between frames to shrink the ADC range) | FAIL first: Δ∑CIM SRAM macro (ISSCC 2024, 7.8, near-zero-mean outputs + LSB-first ADC); DeltaCNN (2203.03996); temporal-sparsity training (2107.07305) |
+| 51 | analog approximate attention scores for top-k key selection + exact digital attention | FAIL Q2/first: KV caches need per-token writes, unsuited to NVM; gain-cell analog attention owned by Jülich (Leroux et al., Nat. Comput. Sci. 2025); many digital top-k methods |
+| 52 | ternary (BitNet b1.58) LLMs on analog CIM for robustness and density | FAIL first: ReTern (2506.01140), FeFET ternary CIM, TOM ternary ROM (2602.20662) |
