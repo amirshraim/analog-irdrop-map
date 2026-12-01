@@ -37,7 +37,12 @@ def hessians(cal):
         for b in range(cal.shape[0]): model(cal[b:b + 1])
     for h in hs: h.remove()
     return H
-t0 = time.time(); HW = hessians(CAL_W); HS = hessians(CAL_S); print("hessians", time.time() - t0, flush=True)
+import os
+CACHE = f"/home/user/exp18_cache_{sys.argv[1]}.pt"
+if os.path.exists(CACHE): HW, HS = torch.load(CACHE)
+else:
+    t0 = time.time(); HW = hessians(CAL_W); HS = hessians(CAL_S); print("hessians", time.time() - t0, flush=True)
+    torch.save((HW, HS), CACHE)
 def block_hadamard(n, g, B=128):
     Hb = torch.tensor([[1.]], dtype=torch.double)
     while Hb.shape[0] < B: Hb = torch.cat([torch.cat([Hb, Hb], 1), torch.cat([Hb, -Hb], 1)], 0)
@@ -80,7 +85,7 @@ dig = None
 with torch.no_grad():
     nll = sum(-REF[b][:-1].gather(1, TEST[b, 1:, None]).sum().item() for b in range(TEST.shape[0]))
     dig = math.exp(nll / (TEST.numel() - TEST.shape[0]))
-open(OUT, "a").write(json.dumps(dict(model=MODEL, cfg="digital", ppl=dig)) + "\n")
+if not os.path.exists(OUT): open(OUT, "a").write(json.dumps(dict(model=MODEL, cfg="digital", ppl=dig)) + "\n")
 # name: (scale, readback_noise, k_reads, feedback, rotation, diag_importance, calib)
 CFG = {
     "naive_1x": (1, 0, 1, False, False, False, "W"), "fb_exact_1x": (1, 0, 1, True, False, False, "W"),
@@ -91,8 +96,14 @@ CFG = {
     "naive_1.5x": (1.5, 0, 1, False, False, False, "W"),
     "diag_1x": (1, 0, 1, False, False, True, "W"), "diag_fb_exact_1x": (1, 0, 1, True, False, True, "W"),
 }
+done = set()
+if os.path.exists(OUT):
+    for l in open(OUT):
+        r = json.loads(l)
+        if "seed" in r: done.add((r["cfg"], r["seed"]))
 for name, (sc, rb, k, fb, rot, diag, cal) in CFG.items():
     for seed in range(3):
+        if (name, seed) in done: continue
         t0 = time.time(); g = torch.Generator().manual_seed(seed)
         for n, m in layers:
             W = W0[n]; Hm = (HW if cal == "W" else HS)[n]; nin = W.shape[0]
