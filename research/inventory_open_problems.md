@@ -39,3 +39,37 @@ Q4 a result worth a paper. Details for rows 1-3 are in premortem_drift_no_online
 Still to check: analog differential-equation solvers (review npj 2026, s44335-026-00108-x);
 analog combinatorial-optimisation solvers (device-precision study, npj 2026); memristive reservoir
 computing; cellular neural networks after the U. Michigan 2026 demonstration.
+
+## Widened search, 2026-12-01
+| # | candidate | Q1 real, quantified | Q2 simpler fix | Q3 novel | decision |
+|---|---|---|---|---|---|
+| 17 | calibration-aware crossbar design rules at 7 nm (arXiv 2307.04261/2408.05857) | yes, k 0.05-0.4 | yes: the effect is linear and mostly a driver gain; calibration / exact de-embedding (Gao TED 2022) fix it | narrow | FAIL Q2/Q4 (dev check, `experiments/dev17_7nm.py`) |
+| 18 | analog MIMO beamforming at "gigantic" scale (Nerini & Clerckx, arXiv 2504.07477, MiLAC: 4096-port microwave networks, ideal model, no non-idealities) | no real chip; microwave network, not a resistive crossbar | — | yes, but it is a microwave physics problem we cannot validate (no measured data, no circuit referee like ngspice for distributed RF parasitics at that scale) | FAIL Q1 / verifiability |
+| 19 | slow / imprecise weight programming of large models | yes (program-and-verify time) | done: gradient-descent programming (Büchel et al., arXiv 2305.16647), optimised weight programming (Mackin et al., Nat. Commun. 2022, PMC9247051) | no | FAIL Q2/Q3 |
+| 20 | printed / flexible analog neural networks (KIT, Beigl & Tahoori groups) | variation is real; wire IR drop likely small (printed resistors are 100 kΩ-MΩ, so r is about 1e-5; not quantified in sources) | variation-aware training already published by the same groups (10+ KIT papers) | no | FAIL Q3 |
+| 21 | 3D NAND compute-in-memory: back-pattern dependency (string series resistance depends on the states of the other cells) | real (NAND CIM chips: JSSC 2021 UMN; 128-stack MLC NAND CIM, TechRxiv 2025) | partly: string-current compensation (VNAND BNN), BPD-free string architecture (Nano Energy 2026), STCO study (IEEE 9468674) | possibly for training-based tolerance; not checked | OPEN: needs a public, measured NAND cell I-V model to be verifiable; check before any work |
+| 21 (decided) | 3D NAND CIM back-pattern dependency | real | string-current compensation, BPD-free string architecture (2026), STCO with NeuroSim-style models (Shim & Yu 2021); Seoul National University (Lee group) has many synaptic-string papers, e.g. Front. Neurosci. 2020, 10.3389/fnins.2020.571292 | crowded within the niche | FAIL Q3; also only a behavioural compact model is public (arXiv 1812.00290), no measured CIM-mode string data, so it is weak on verifiability |
+| 22 | systematic study of combined precision techniques (bit slicing + RNS + ECC + iterative refinement), named as future work by Mannocci, Larelli, Bonomi & Ielmini, npj Unconv. Comput. 3:1 (2026) | yes (all techniques demonstrated on prototypes) | — | weak: a benchmark, in a hot 2025-26 area (Nature Electronics 2025 solver; Sci. Adv. 2025; npj 2026 review on analog equation solvers; Feinberg IEEE Micro 2026), and the group that named it can do it | FAIL Q3/Q4 |
+| 23 | audit of popular CIM simulators (NeuroSim, CrossSim, aihwkit) against ngspice at scaled-node IR drop | real at 7 nm (r ~ 7.5e-4, where Exp 11 found aihwkit invalid) | — | partly: NeuroSim validated against silicon (2021), V1.5 (2025) | not line 2: it extends paper 1's aihwkit finding; offered to the paper-1 thread as a follow-up |
+
+**Correction to row 17 (2026-12-01).** The FAIL was premature. The dev check showed the 7 nm
+distortion is linear, but linear and *non-separable* is exactly what row x column calibration
+cannot remove (Exp 13: family training +28 points at k 0.41). At 7 nm, 256-512-row arrays sit at
+k 0.19-0.38 plus the driver. The Q2 question therefore reduces to one test: does exact IR-drop
+de-embedding (Gao et al., TED 2022) work at k >= 0.4 under programming noise? My first quick
+implementation did not converge (residual 0.5-0.8 at k 0.41/0.82). Status: OPEN, pending a
+proper de-embedding test. This test also matters for paper 1.
+
+## New bar (Amir, 2026-12-01): first AND important; workshop-level results are rejected; the topic must differ from IR drop
+| # | candidate | verdict |
+|---|---|---|
+| 24 | analog CAM for tree models, variation-aware training | FAIL first: HKU (Can Li) ACTIVAR, arXiv 2611.26567 (Nov 2026), already trains with a fuzzy-boundary variation-enhanced method; the Jülich/HKU Perspective 2610.09980 names hardware-aware learning as their own direction |
+| 25 | Kolmogorov-Arnold networks on analog hardware | FAIL first: several 2025-26 implementations (MAKAN; TU Dresden CIM accelerator; van der Wiel group 2602.07518; 2510.23638) |
+| 26 | certified / formally verified robustness of analog NNs to device mismatch | FAIL first: TUM / Frankfurt, polynomial zonotopes (arXiv 2605.10474, 2025-26) |
+| 27 | hardware-aware learning on discrete p-bit hardware | FAIL first: in-situ hardware-aware learning chips (2504.14070), sMTJ Boltzmann learning, p-bit variation compensation (Micromachines 2025) |
+| 28 | continuous-variable thermodynamic computers (Normal Computing SPU: 8 coupled RLC cells on a measured PCB, arXiv 2312.04836 / Nat. Commun. 2025) under unknown component mismatch | OPEN, being checked. Measured mismatch is large (fitted L 0.9-2.2 µH across cells, coupling up to 2x below nominal), and their error mitigation ("Thermies", 2401.16231) treats known precision rounding, not unknown mismatch. Stated future work: non-Gaussian sampling, diffusion models. Still to read: 2607.00170 (rate-limited), and any later calibration work |
+| 28 (decided) | continuous-variable thermodynamic computers under mismatch | FAIL important: Normal Computing itself moved to a *digital* thermodynamic computer (CN101, arXiv 2608.00754), so analog-SPU mismatch has no adopter |
+| 29 | random (unprogrammed) analog arrays + trained digital parameters, to avoid weight programming | FAIL first: HKU (Zhongrui Wang) random-RRAM deep extreme-point learning machine (Nat. Commun. 2025) and echo-state graph networks (2023) |
+| 30 | skip ADC conversions for outputs a ReLU will zero (sign detect first) | FAIL first: ReLU-aware / early-termination ADC macros and patents exist (e.g. US 12705474; arXiv 2307.05944) |
+| 31 | dithered / stochastic low-bit ADCs for CIM | FAIL first: StoX-Net (2407.12378), column-wise partial-sum quantisation (2502.07842), RAELLA (ISCA 2023) |
+| 32 | chip-family (transferable) training for photonic meshes | FAIL first: "Transferable Learning on Analog Hardware" (2210.06632); imperfection-agnostic local learning on MZI meshes (2401.03564) |

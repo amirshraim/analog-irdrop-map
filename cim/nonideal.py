@@ -34,6 +34,8 @@ class NonIdeal:
     nu_std: float = 0.0
     drift_comp: bool = True   # global compensation of the mean decay
     r_wire: float = 0.0       # wire segment resistance / R_on
+    r_driver: float = -1.0    # >=0: row-driver resistance / R_on (Exp 17, 7 nm); <0 = one
+                              # wire segment, the original ngspice-validated model
     tile_rows: int = 0        # >0: split each array into tiles of this many rows
                               # (shorter bit lines; partial sums added digitally,
                               # costs one ADC read per tile)

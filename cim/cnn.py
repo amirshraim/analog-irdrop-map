@@ -177,8 +177,8 @@ def chip_gain(W, cfg, rng):
     returns (W_eff, K) with W_eff ~= K * W + e. Checked against the original in tests."""
     G_pos, G_neg, s = weights_to_conductances(W)
     P_pos, P_neg = _array(G_pos, cfg, rng), _array(G_neg, cfg, rng)
-    A_pos = ir_tiled_fast(P_pos, cfg.r_wire, cfg.tile_rows)
-    A_neg = ir_tiled_fast(P_neg, cfg.r_wire, cfg.tile_rows)
+    A_pos = ir_tiled_fast(P_pos, cfg.r_wire, cfg.tile_rows, _rd(cfg))
+    A_neg = ir_tiled_fast(P_neg, cfg.r_wire, cfg.tile_rows, _rd(cfg))
     We = s * (A_pos - A_neg) / G_MAX
     drift = cfg.drift_ratio ** cfg.nu_mean if (cfg.drift_ratio != 1.0 and cfg.drift_comp) else 1.0
     We = We * drift
@@ -204,6 +204,11 @@ def tiles_of(n, t):
     return [slice(i, min(i + t, n)) for i in range(0, n, t)]
 
 
+def _rd(cfg):
+    rd = getattr(cfg, "r_driver", -1.0)
+    return None if rd is None or rd < 0 else rd
+
+
 def raw_layer(W, cfg, rng):
     """Program W onto one chip; return raw effective arrays (same chain as Exp 9's
     raw_layer, with the fast exact IR solver)."""
@@ -215,12 +220,12 @@ def raw_layer(W, cfg, rng):
             Gp, sv = _faults(Gp, cfg, rng)
             Gt = pcm.at_time(Gp, nu, cfg.pcm_t, rng)
             Gt = np.where(np.isnan(sv), Gt, sv)
-            A0.append(ir_tiled_fast(Gp, cfg.r_wire, cfg.tile_rows))
-            At.append(ir_tiled_fast(Gt, cfg.r_wire, cfg.tile_rows))
+            A0.append(ir_tiled_fast(Gp, cfg.r_wire, cfg.tile_rows, _rd(cfg)))
+            At.append(ir_tiled_fast(Gt, cfg.r_wire, cfg.tile_rows, _rd(cfg)))
         W0, Wt = A0[0] - A0[1], At[0] - At[1]
         g = max(np.abs(W0).mean(), 1e-4) / max(np.abs(Wt).mean(), 1e-4)
         return dict(A=At, G=(G_pos, G_neg), s=s, g=g)
-    A = [ir_tiled_fast(_array(G, cfg, rng), cfg.r_wire, cfg.tile_rows) for G in (G_pos, G_neg)]
+    A = [ir_tiled_fast(_array(G, cfg, rng), cfg.r_wire, cfg.tile_rows, _rd(cfg)) for G in (G_pos, G_neg)]
     g = cfg.drift_ratio ** cfg.nu_mean if (cfg.drift_ratio != 1.0 and cfg.drift_comp) else 1.0
     return dict(A=A, G=(G_pos, G_neg), s=s, g=g)
 
