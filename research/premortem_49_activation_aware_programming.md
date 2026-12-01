@@ -227,3 +227,8 @@ Baselines (best over lr and iterations <= 300): GDP with random inputs (IBM), an
 Ours: block GDP + error feedback, K=32 blocks, 30 iterations per block, lr 2.0.
 Kill gate: median error ratio (best baseline / ours) >= 3x over the 15 layers, AND >= 2x on at least 12 of 15.
 Report Spearman correlation of the ratio with anisotropy (max/median channel RMS of the inputs). If the gate fails, 49 is closed for good.
+
+### 49c result (2026-12-01 21:46 UTC): FAIL, idea 49 closed
+Qwen2.5-0.5B, 15 layers (experiments/exp18/gdp_fb_qwen_out.jsonl). Ratio best-GDP / ours: median 2.42 (gate 3), >= 2x on 11 of 15 (gate 12).
+Range 0.59x (layer 0 q_proj, ours worse) to 12.6x (layer 23 down_proj, anisotropy 98). Spearman(ratio, anisotropy) = 0.20: the anisotropy
+hypothesis is not supported except for the single extreme layer. GDP with real activations was worse than GDP with random inputs on 14 of 15 layers.
