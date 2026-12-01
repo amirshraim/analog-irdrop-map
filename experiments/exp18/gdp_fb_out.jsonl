@@ -1,0 +1,36 @@
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP lr=0.5", "iters": 30, "err": 0.003684}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP lr=0.5", "iters": 100, "err": 0.001507}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP lr=0.5", "iters": 300, "err": 0.001452}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP lr=2.0", "iters": 30, "err": 0.001623}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP lr=2.0", "iters": 100, "err": 0.001603}
+{"layer": "transformer.h.5.attn.c_proj", "method": "GDP lr=2.0", "iters": 300, "err": 0.001614}
+{"layer": "transformer.h.5.attn.c_proj", "method": "blockGDP+fb K=32 lr=0", "iters": 0, "err": 0.005148, "ratio_vs_GDPbest": 0.28}
+{"layer": "transformer.h.5.attn.c_proj", "method": "blockGDP+fb K=32 lr=2.0", "iters": 30, "err": 0.000584, "ratio_vs_GDPbest": 2.49}
+{"layer": "transformer.h.5.attn.c_proj", "method": "blockGDP+fb K=32 lr=2.0", "iters": 100, "err": 0.000577, "ratio_vs_GDPbest": 2.52}
+{"layer": "transformer.h.5.attn.c_proj", "method": "blockGDP+fb K=128 lr=0", "iters": 0, "err": 0.004895, "ratio_vs_GDPbest": 0.3}
+{"layer": "transformer.h.5.attn.c_proj", "method": "blockGDP+fb K=128 lr=2.0", "iters": 30, "err": 0.000577, "ratio_vs_GDPbest": 2.52}
+{"layer": "transformer.h.5.attn.c_proj", "method": "blockGDP+fb K=128 lr=2.0", "iters": 100, "err": 0.000584, "ratio_vs_GDPbest": 2.49}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP lr=0.5", "iters": 30, "err": 0.001036}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP lr=0.5", "iters": 100, "err": 0.000304}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP lr=0.5", "iters": 300, "err": 0.000264}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP lr=2.0", "iters": 30, "err": 0.00031}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP lr=2.0", "iters": 100, "err": 0.000271}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "GDP lr=2.0", "iters": 300, "err": 0.000283}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "blockGDP+fb K=32 lr=0", "iters": 0, "err": 0.001156, "ratio_vs_GDPbest": 0.23}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "blockGDP+fb K=32 lr=2.0", "iters": 30, "err": 0.000103, "ratio_vs_GDPbest": 2.55}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "blockGDP+fb K=32 lr=2.0", "iters": 100, "err": 9.8e-05, "ratio_vs_GDPbest": 2.69}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "blockGDP+fb K=128 lr=0", "iters": 0, "err": 0.001132, "ratio_vs_GDPbest": 0.23}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "blockGDP+fb K=128 lr=2.0", "iters": 30, "err": 0.000101, "ratio_vs_GDPbest": 2.62}
+{"layer": "transformer.h.5.mlp.c_fc", "method": "blockGDP+fb K=128 lr=2.0", "iters": 100, "err": 9.4e-05, "ratio_vs_GDPbest": 2.8}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP lr=0.5", "iters": 30, "err": 0.003856}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP lr=0.5", "iters": 100, "err": 0.003219}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP lr=0.5", "iters": 300, "err": 0.004569}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP lr=2.0", "iters": 30, "err": 0.006503}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP lr=2.0", "iters": 100, "err": 0.00527}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "GDP lr=2.0", "iters": 300, "err": 0.009756}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "blockGDP+fb K=32 lr=0", "iters": 0, "err": 0.002187, "ratio_vs_GDPbest": 1.47}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "blockGDP+fb K=32 lr=2.0", "iters": 30, "err": 0.000953, "ratio_vs_GDPbest": 3.38}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "blockGDP+fb K=32 lr=2.0", "iters": 100, "err": 0.000758, "ratio_vs_GDPbest": 4.25}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "blockGDP+fb K=128 lr=0", "iters": 0, "err": 0.001861, "ratio_vs_GDPbest": 1.73}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "blockGDP+fb K=128 lr=2.0", "iters": 30, "err": 0.000657, "ratio_vs_GDPbest": 4.9}
+{"layer": "transformer.h.11.mlp.c_proj", "method": "blockGDP+fb K=128 lr=2.0", "iters": 100, "err": 0.000735, "ratio_vs_GDPbest": 4.38}
