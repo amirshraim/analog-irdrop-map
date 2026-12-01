@@ -144,3 +144,45 @@ is therefore KL(digital ‖ analog) per token, plus top-1 agreement with digital
   pre-registered test.
 
 Failed hypotheses stay in the report.
+
+# Exp 18b pre-registration (addendum, 2026-12-01 18:50 UTC, before any 18b run)
+These are reviewer concerns raised after Exp 18 started. Exp 18 continues unchanged.
+
+**Prior-art re-check, including patents.**
+* IBM's gradient-descent programming (GDP, arXiv 2305.16647) is patented: US 12,254,222 B2
+  (2025).
+* Read in full, the GDP paper says that with 500 iterations "the programming error
+  eventually vanishes" and only the nonlinearity floor remains.
+* IBM *deliberately* uses random inputs, because "using specific data for programming would
+  incur additional memory requirements".
+* **Consequence.** Given enough iterations, the programming error can already be driven to the
+  floor. Our method can only win on **cost**: fewer programming / verify operations for the
+  same output quality. That becomes the headline, as the reviewer asked.
+* Unchanged: no paper or patent found that compensates known programming errors through the
+  input-correlation (Hessian) structure. The scanned patent PDF could not be text-searched,
+  and its claims are still to be read by eye.
+
+**Exp 18b design.**
+1. **Cost model.** Count row-write operations and read operations. Use a PCM partial-pulse
+   update model: each update applies Δg with multiplicative and additive noise (aihwkit
+   PCM-like) and iterative write-verify per device.
+2. **Baselines, at equal cost:**
+   * iterative write-verify with k cycles;
+   * GDP with random inputs;
+   * GDP with real calibration inputs (the strongest baseline);
+   * our feedback, with 1 pass or with k-cycle write-verify per device, plus read-backs.
+3. **Downstream accuracy:** LAMBADA last-word accuracy (GPT-2, Qwen2.5-0.5B), alongside KL.
+4. **Erosion over time:** PCM read noise and drift with global drift compensation at t = 1 h,
+   1 day and 1 month (aihwkit PCM drift and read-noise formulas).
+5. **Larger model:** Qwen2.5-1.5B, KL on 16 x 512 tokens, best and naive configurations only.
+
+**Hypotheses.**
+* **H6 (headline).** At an equal budget of ≤ 1 programming pass + 1 read per device, feedback
+  has ≥ 2x lower KL than both GDP variants at the same budget.
+* **H7.** GDP-random needs ≥ 5x the feedback budget to match feedback's KL.
+* **H8.** After 1 day of drift with GDC, feedback keeps ≥ 50% of its t = 0 KL reduction.
+* **H9.** LAMBADA accuracy loss vs digital is ≥ 2x smaller with feedback (1x noise, exact
+  read-back), on both models.
+
+**If H6 or H7 fails, the candidate fails Q2** (IBM's GDP already solves the problem at
+acceptable cost), and the loop moves to idea 50.
