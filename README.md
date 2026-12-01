@@ -5,6 +5,7 @@ Code, raw data and paper for:
 > **Amir Shraim.** *Where Does IR Drop Matter for Analog In-Memory Computing? A Circuit-Validated
 > Design Map, and the Limits of an Approximate IR-Drop Model.* Preprint, 2026.
 > PDF: [`paper/arxiv/main.pdf`](paper/arxiv/main.pdf)
+> DOI: [10.5281/zenodo.24711651](https://doi.org/10.5281/zenodo.24711651) (Zenodo preprint, CC BY 4.0)
 
 Contact: amirjshraim@gmail.com · [LinkedIn](https://www.linkedin.com/in/amirshraim/)
 
