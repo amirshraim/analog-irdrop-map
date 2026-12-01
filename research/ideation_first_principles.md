@@ -36,3 +36,17 @@ F1 and F3 are on the IR-drop topic, so they go to paper 1 or a follow-up, not to
 * Wait for Exp 17's outcome, which decides whether F1/F3 become a scaled-node paper.
 * Keep generating ideas from bottlenecks the industry treats as fixed. Check each against the
   last 12 months before spending any compute.
+
+## Deep pass on one bottleneck: ADC energy (60-90% of analog CIM energy), 2026-12-01
+Mechanisms considered:
+* **Fewer ADC bits through training** (ADC-aware training): done (row 10 of the inventory).
+* **Compressing the column outputs before the ADC** (analog random mixing, then digitising
+  k < M values): the decompression cannot be folded into the next layer because a nonlinearity
+  sits between the layers. Without that fold, it collapses into a narrower layer, which is
+  nothing new. Frequency-domain compression across CIM nodes already exists (2309.11048).
+* **Skipping conversions for negative outputs:** done (ReLU-aware ADCs).
+* **Analog chaining of layers with no ADC:** studied (fully analogue pipelines). Noise
+  accumulation is the known limit.
+
+Verdict: no non-obvious mechanism found that survives step 3. The ADC bottleneck is heavily
+worked.
