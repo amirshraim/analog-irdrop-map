@@ -115,3 +115,6 @@ same checklist.
 | 50 | temporal delta inference on analog CIM (compute W·Δx between frames to shrink the ADC range) | FAIL first: Δ∑CIM SRAM macro (ISSCC 2024, 7.8, near-zero-mean outputs + LSB-first ADC); DeltaCNN (2203.03996); temporal-sparsity training (2107.07305) |
 | 51 | analog approximate attention scores for top-k key selection + exact digital attention | FAIL Q2/first: KV caches need per-token writes, unsuited to NVM; gain-cell analog attention owned by Jülich (Leroux et al., Nat. Comput. Sci. 2025); many digital top-k methods |
 | 52 | ternary (BitNet b1.58) LLMs on analog CIM for robustness and density | FAIL first: ReTern (2506.01140), FeFET ternary CIM, TOM ternary ROM (2602.20662) |
+| 53 | multi-tile layers: reorder rows across tiles / per-tile gains to cut tile-to-tile summation error (IBM ALBERT chip, Nat. Commun. 2025, measured: FC2 split over 6 tiles has the largest MAC variation from circuit noise + 7-bit quantization per tile) | FAIL first: Karfakis & Gupta 2611.08693 (Nov 2026) array-aware Hadamard rotations "confine input mixing to each array" and spread shared errors; column-wise partial-sum quantization 2502.07842; StoX-Net |
+
+Gate from idea 50 on (Amir, 2026-12-01): "would IBM/industry change what they do because of this?", with a quantified win over their best published or patented method.
