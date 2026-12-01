@@ -24,6 +24,9 @@ F1 and F3 are on the IR-drop topic, so they go to paper 1 or a follow-up, not to
 | power side-channel weight leakage from analog crossbars | 3 first | several ReRAM side-channel papers (2019-23) |
 | memristor BCI decoders | 3 first | memristor neuromorphic BCI decoder work (2025) |
 | random unprogrammed arrays + digital training | 3 first | HKU random-RRAM deep ELM (Nat. Commun. 2025) |
+| predict a chip's DNN accuracy from a few production-test measurements (binning) | 3 first | "alternative test" of analog crossbars for DNNs (Georgia Tech, NSF par 10358563) |
+| state-space models (Mamba/S4) on analog CIM | 3 first | HPD (2508.11935), IMSSA (2412.20215), QS4D (2507.06079) |
+| Exp 17 (7 nm full-wordline arrays) | run | H3 failed: 256 rows lose 5.5 points; closed (report/EXP17.md) |
 
 ## Next
 * Wait for Exp 17's outcome, which decides whether F1/F3 become a scaled-node paper.
