@@ -1,5 +1,6 @@
 # TMLR submission (double-blind)
 
+* `make_tmlr_tex.py` : regenerates `main.tex` from `paper/arxiv/main.tex` (run from repo root).
 * `main.tex` : the arXiv paper in the mandatory TMLR template, anonymized (no author name, contact,
   GitHub link; citations in author-year style). Build: `latexmk -pdf main.tex`.
 * `main.pdf` : the compiled anonymized PDF to upload on OpenReview.

@@ -33,7 +33,7 @@ Wire resistance distorts the matrix--vector products of analog in-memory computi
 Studies of IR drop at network scale usually rely on approximate models. We first check one such
 model against a circuit simulator: the IR-drop model of IBM's aihwkit~1.2.0, set to the same
 wire resistance, is useful for weak IR drop but diverges for strong IR drop on full
-$576\times64$ arrays (output errors up to $10^5$, sign flips), while an exact adjoint Kirchhoff
+$576\times64$ arrays (output errors above $10^5$, sign flips), while an exact adjoint Kirchhoff
 solver matches ngspice to $2\times10^{-7}$. With the exact solver we then map, over the IR-drop
 strength $k$ (wire-to-device conductance ratio times rows per bit line), when IR drop affects
 ResNet-20 on CIFAR-10 and which remedy works: noise injection with weight clipping (the standard
@@ -41,14 +41,15 @@ recipe), per-chip calibration, shorter arrays, and chip-family training, in whic
 trained against a newly drawn random chip every few steps. Comparisons are pre-registered (5 seeds,
 95\% confidence intervals). Crossbar wires of chips built for analog AI today
 give $k \approx 0.0005$--$0.01$; there, the standard recipe suffices and family training costs 0.7--2
-points. With row-by-column calibration, the standard recipe stays better up to $k \approx 0.2$.
-Family training wins only at $k \ge 0.4$ on 512-row arrays (+28 and +45 points), or from
-$k \approx 0.05$ when only label-free per-column recalibration is available. Splitting columns
+points. With row-by-column calibration, the standard recipe is better up to $k \approx 0.1$,
+results are mixed at $k \approx 0.2$, and family training wins by a large margin only at
+$k \ge 0.4$ on 512-row arrays (+28 and +45 points); with only label-free per-column
+recalibration it wins from $k \approx 0.05$. Splitting columns
 into shorter arrays is the strongest single remedy (128-row arrays beat family training on
 512-row arrays at every wire resistance tested, at 2.2 times more ADC conversions), but the two
 are complementary: at equal hardware cost on 128-row arrays, family training still adds $+4$ and
 $+37$ points at $k = 0.41$ and $0.82$. An explicit 8-bit ADC changes none of these comparisons by more
-than 0.2 points. The result is a negative result for today's chips, and a map of where this
+than 0.2 points. This is a negative result for today's chips, and a map of where this
 changes, for example with wires scaled to a 7\,nm process.
 \end{abstract}
 
@@ -92,18 +93,16 @@ extension, not as the main contribution. The contributions are:
 
 \emph{Hardware-aware training.} Noise injection with weight clipping is the standard recipe for
 analog inference~\citep{joshi2020}; aihwkit implements it at scale~\citep{rasch2021aihwkit,rasch2023},
-with a PCM device model fitted to measurements~\citep{nandakumar2019}. Joksas et
-al.~\citep{joksas2022} and \citet{drolet2023} train with measured device
-non-idealities; B\"uchel et al.~\citep{buchel2025} train one model for deployment across devices,
+with a PCM device model fitted to measurements~\citep{nandakumar2019}. \citet{joksas2022} and \citet{drolet2023} train with measured device
+non-idealities; \citet{buchel2025} train one model for deployment across devices,
 without wire resistance. \emph{IR drop.} Circuit models of crossbars with line resistance go back
 at least to \citet{chen2013}. \citet{lee2023} and \citet{zhang2019} train
 or map networks against the IR drop of one fixed chip. \citet{lepri2022} correct IR
 drop per column in the digital domain. \citet{rossetti2026} show that the IR
 distortion has a row-by-column structure and correct it in closed form by re-programming; this is
 the closest prior work to our row-by-column calibration. \citet{gao2022} show that a linear network model
-is sufficient for IR-drop calibration and pre-compensate the programmed conductances exactly
-(``de-embedding''), with peripheral scaling against dynamic-range overflow, on a chip running
-MNIST. WAGONN~\citep{victor2024} reduces the impact
+is sufficient for IR-drop calibration and propose fast algorithms for its exact de-embedding, with input and output peripheral
+scaling against dynamic-range overflow, demonstrated on a chip running MNIST. WAGONN~\citep{victor2024} reduces the impact
 of interconnect resistance without retraining. \citet{crafton2022} measure IR drop on
 a 40\,nm RRAM chip, and \citet{ricci2026} give design guidelines for device conductance
 versus array size in measured passive RRAM crossbars. \emph{Calibration without labels.} Our
@@ -225,17 +224,17 @@ non-idealities switched off.}
 \toprule
 array & $r$ & ours (exact) & aihwkit \texttt{ir\_drop} & no IR model \\
 \midrule
-$576\times64$ & $7.5\times10^{-5}$ & $1.1\times10^{-7}$ & 0.29 & 1.6 \\
-$576\times64$ & $7.5\times10^{-4}$ & $3.8\times10^{-8}$ & 7{,}630 & 7.9 \\
-$576\times64$ & $2\times10^{-3}$ & $7.5\times10^{-8}$ & 235{,}000 & 15.7 \\
-$576\times64$, trained layer & $7.5\times10^{-4}$ & $1.9\times10^{-7}$ & 14{,}200 & 8.4 \\
+$576\times64$ & $7.5\times10^{-5}$ & $9.8\times10^{-8}$ & 0.29 & 1.6 \\
+$576\times64$ & $7.5\times10^{-4}$ & $3.7\times10^{-8}$ & 7{,}630 & 7.9 \\
+$576\times64$ & $2\times10^{-3}$ & $6.9\times10^{-8}$ & 235{,}000 & 15.7 \\
+$576\times64$, trained layer & $7.5\times10^{-4}$ & $1.7\times10^{-7}$ & 14{,}200 & 8.4 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Figure~\ref{fig:ir} and Table~\ref{tab:ir} use ngspice as the referee. At weak IR drop
 ($r = 7.5\times10^{-5}$) the aihwkit model is closer to ngspice than ignoring IR drop altogether, as
-intended. At strong IR drop its outputs grow by $10^3$--$10^5$ and change sign, which cannot happen
+intended. At strong IR drop its errors reach $10^4$ to more than $10^5$ and its outputs change sign, which cannot happen
 in a passive network. Setting aihwkit's input resolution to 8 bits does not change this.
 
 This finding has a precise scope. aihwkit's default IR-drop setting corresponds to
@@ -313,9 +312,11 @@ $1.6\times10^{-3}$ & 512 & 0.819 & 15.0 & 60.2 & $+45.2$ [$+35.1, +55.3$] & $+46
 \end{table}
 
 Figure~\ref{fig:map} and Table~\ref{tab:map} give the map. When the row-by-column calibration is
-available, the standard recipe wins up to $k \approx 0.2$ (family training costs about 2 points)
-and family training wins only for $k \ge 0.4$ on 512-row arrays, a regime where every method is
-far from the ideal 88--91\%. When only the cheap per-column recalibration is available, family
+available, the standard recipe wins up to $k \approx 0.1$ (family training costs about 2 points).
+At $k \approx 0.2$ the result is mixed: $-2.8$, $+0.3$ and $+1.8$ points on 128-, 256- and 512-row
+arrays (pre-registered H1, a significant gain for family training in every cell with $k \ge 0.2$, fails). Family training wins by a
+large margin only for $k \ge 0.4$ on 512-row arrays, a regime where every method is far from the
+ideal 88--91\%. When only the cheap per-column recalibration is available, family
 training wins from $k \approx 0.05$ on 256- and 512-row arrays. At equal $k$, taller arrays favour
 family training, so $k$ alone does not fully predict the outcome (pre-registered H3, Spearman
 $\rho \ge 0.8$, fails with $\rho = 0.54$).
@@ -423,8 +424,10 @@ kilo-ohm RRAM devices~\citep{morsali2026} & 0.5 / 1.9\,mS & 0.35\,\si{\ohm} (ass
 
 Table~\ref{tab:r} places real hardware on the map. Every chip built for analog AI that we found
 sits at $k \le 0.01$, at least five times below the smallest $k$ where any IR-drop-specific remedy
-helped in our experiments ($k \approx 0.05$, and only without row calibration), and forty or more
-times below the point where family training beats the calibrated standard recipe ($k \ge 0.4$).
+helped in our experiments ($k \approx 0.05$, and only without row calibration), twenty or more
+times below the first point where family training beats the calibrated standard recipe
+($k \approx 0.2$, by 1.8 points), and forty or more times below the region where it wins by a
+large margin ($k \ge 0.4$).
 Designers reach this by choosing low device conductance for the array size~\citep{ricci2026}. Only
 the kilo-ohm RRAM devices reach the region where IR drop matters, and we did not find an analog-AI
 chip built from them at 256--512 rows. For today's chips, therefore, IR drop \emph{on the
@@ -446,10 +449,10 @@ with scaling, even though it is not for today's chips.
 We tested these 7\,nm parameters directly (Exp 17, pre-registered): $r = 7.5\times10^{-4}$, a
 500\,\si{\ohm} row driver ($0.025$ in units of $1/\gmax$), all rows on, the same networks as in
 Exp 13 (not retrained for the driver), 5 seeds $\times$ 3 chips. With row-by-column calibration,
-noise+clip keeps 88.9 and 88.5\% on 64- and 128-row arrays, within 0.8 points of a NeuRRAM-like
+noise+clip keeps 88.9 and 88.5\% on 64- and 128-row arrays, within 0.9 points of a NeuRRAM-like
 reference (89.3\%), and the driver costs 0.3 points after calibration. So, in our model, the large
 published losses at 128 rows~\citep{victor2025comparative} are removed by calibration. At 256 rows
-both methods lose about 5.5 points (83.5 and 83.8\%). At 512 rows noise+clip falls to 41.8\% and
+both methods lose 5.5 to 5.8 points (83.8 and 83.5\%). At 512 rows noise+clip falls to 41.8\% and
 DR-wide keeps 74.9\%, a difference of $+33.1$ [$30.8$, $35.4$] points, still 14 points below the
 reference. At a scaled node, a common array height thus lies in the region where family training
 wins by a large margin.
@@ -493,7 +496,7 @@ without extra hardware, at a cost of about 1.5 points on chips with weak IR drop
         that report both the wire resistance and the conductances, so the $k$ of real chips is
         partly assumed. The conclusion for today's chips would change only if their real wire
         resistance were at least five times larger than assumed (without row calibration), or
-        forty times larger (with it).
+        twenty times larger (with it).
   \item \emph{Baselines not tested.} Exact IR-drop de-embedding by re-programming the
         conductances~\citep{gao2022,rossetti2026} and chip-in-the-loop fine-tuning~\citep{wan2022}
         were not compared. Both need per-chip knowledge (wire resistance or chip measurements)
@@ -523,9 +526,8 @@ without extra hardware, at a cost of about 1.5 points on chips with weak IR drop
 \section*{Reproducibility}
 \sloppy Every number in this paper is produced by scripts in the accompanying code repository
 (\texttt{experiments/}), with the pre-registration commits, raw per-chip results and run
-commands. The ngspice comparison is in \texttt{tests/test\_spice.py}. The code and data
-are provided as anonymized supplementary material and will be released publicly; the README lists
-the command for every table and figure.
+commands. The ngspice comparison is in \texttt{tests/test\_spice.py}. The code and data are provided as anonymized supplementary material and will be released publicly; the README lists the command for every
+table and figure.
 
 \section*{Use of AI tools}
 The experiments, code and text of this paper were developed with substantial assistance from an
