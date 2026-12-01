@@ -110,3 +110,4 @@ data from analog chips and devices (Zenodo source data of Nature-family chip pap
 fabrication-to-modeling database, arXiv 2609.01500). Goal: find an overlooked, measurable
 behaviour that today's training or calibration methods assume away, then check it with the
 same checklist.
+| 48 | reproducible / deterministic LLM inference on analog+digital hybrids | FAIL Q2-feasibility/Q4 after dev check: 0/16 sequences reproducible at 0.5% read noise (real problem), but no algorithmic lever beats n x read averaging; shared-offset replicable rounding needs grid ≈ 4000σ (`premortem_48_reproducible_hybrid_inference.md`) |
