@@ -215,3 +215,15 @@ quality for less than 5x our programming cost, drop the idea.
 
 **Decision.** Useful but not great. FAIL under Amir's bar; the idea is dropped. Exp 18 was
 stopped before any confirmatory result; no H1-H9 outcome is claimed.
+
+## 49c pre-registration (2026-12-01 21:15 UTC, written BEFORE running)
+
+New hypothesis from 49b (not a re-tune of 49b): the win of block GDP + error feedback over IBM GDP grows with
+activation anisotropy (outlier channels). In 49b the gain was 4.9x on the outlier-heavy last GPT-2 MLP, 2.5-2.8x elsewhere.
+Modern LLMs (Qwen2.5) have stronger outliers than GPT-2, so the win should be larger there.
+Test (experiments/exp18/gdp_fb_qwen.py): Qwen2.5-0.5B, 15 layers (blocks 0, 6, 12, 18, 23 x q_proj, o_proj, down_proj),
+real WikiText-2 activations (calibration 8192 tokens, disjoint evaluation 4096 tokens), PCM programming noise, 0.5% read-back noise.
+Baselines (best over lr and iterations <= 300): GDP with random inputs (IBM), and GDP with REAL activations (obvious activation-aware GDP).
+Ours: block GDP + error feedback, K=32 blocks, 30 iterations per block, lr 2.0.
+Kill gate: median error ratio (best baseline / ours) >= 3x over the 15 layers, AND >= 2x on at least 12 of 15.
+Report Spearman correlation of the ratio with anisotropy (max/median channel RMS of the inputs). If the gate fails, 49 is closed for good.
