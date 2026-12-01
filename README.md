@@ -70,5 +70,5 @@ report/         detailed lab reports per experiment (EXP10-16.md, REPORT.md for 
 research/       literature map, novelty check, notes for the next research line
 ```
 
-`experiments/exp15.py`, `cim/rotate.py` and `research/premortem_*.md` belong to the next research
+`experiments/exp15.py`, `exp17.py`, `dev17_7nm.py`, `cim/rotate.py` and `research/premortem_*.md` belong to the next research
 line (drift compensation) and are not used by the paper.
