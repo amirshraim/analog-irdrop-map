@@ -75,4 +75,4 @@ for seed in (1, 2):
     r["gap_closed_vs_colcal"] = (r["colcal"] - r["colcal+ln_tuned"]) / (r["colcal"] - p_dig)
     r["fair_remaining_gap_after_tuning"] = r["colcal+ln_tuned"] / p_dtun - 1; r["G0"] = r["colcal"] / p_dig - 1; r["G1"] = r["colcal+ln_tuned"] / p_dtun - 1; r["fair_gap_closed"] = (r["colcal"] - r["colcal+ln_tuned"]) / (r["colcal"] - p_dtun)
     res[seed] = r; print(seed, r, flush=True)
-json.dump(res, open("sys.argv[2]", "w"), indent=1)
+json.dump(res, open(sys.argv[2], "w"), indent=1)
