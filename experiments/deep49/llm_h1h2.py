@@ -50,7 +50,7 @@ def run(W, Xc, Xe, mode, ndev=2, seed=1):
         for c, sl in zip(L.cores, L.sl):
             if mode == 'std': inp = None
             else: inp = (lambda B, sl=sl: Xc_[torch.randint(0, Xc_.shape[0], (B,), generator=g)][:, sl])
-            gdp(c, iters=t - done, B=512, eta=ETA, delta=0.01, inputs=inp, ymax=None if mode == 'std' else c.ymax, precond=None if mode == 'std' else float(os.environ.get('PC', '0.2')))
+            gdp(c, iters=t - done, B=512, eta=ETA, delta=float(os.environ.get('DS', '0.01')) if mode == 'std' else float(os.environ.get('DA', '0.01')), inputs=inp, ymax=None if mode == 'std' else c.ymax, precond=None if mode == 'std' else float(os.environ.get('PC', '0.2')))
         done = t
         tot = ((L.mvm(Xe_) - Y).norm() / Y.norm()).item()
         res.append(dict(its=t, total=tot, floor=fl, prog=math.sqrt(max(tot ** 2 - fl ** 2, 0)),
@@ -58,7 +58,7 @@ def run(W, Xc, Xe, mode, ndev=2, seed=1):
     return res
 for l in LAYERS[:int(os.environ.get("NL", len(LAYERS)))] if not os.environ.get("ONLY") else [LAYERS[int(os.environ["ONLY"])]]:
     W = getW(l); Xc = grab(cal, l); Xe = grab(ev, l)
-    for mode in ('std', 'act'):
+    for mode in os.environ.get('MODES', 'std,act').split(','):
         for r in run(W, Xc, Xe, mode):
             r.update(layer=l, mode=mode, shape=list(W.shape)); print(json.dumps(r), flush=True)
             open(OUT, 'a').write(json.dumps(r) + '\n')

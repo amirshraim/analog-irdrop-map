@@ -43,3 +43,14 @@ The 3x bar is kept, but applied where a 3x win is physically possible.
 Programming cost is reported as writes per cell and MVM batches.
 
 **Decision rule.** Pass if H1 or H2 holds and H3 shows a perplexity-gap reduction of at least 1.5x at equal budget. Otherwise idea 49 stays closed. The gate will not be re-tuned after seeing results.
+
+## 3. Dev-split tuning (added 2026-12-02 ~23:50 UTC, BEFORE the 12-layer test run)
+The first full run (res_gpt2_first_pc05_d001.jsonl, 3 layers) showed that the activation-aware Gauss-Newton step with PC=0.5 over-writes cells at the noise floor. It reaches 114 writes/cell and plateaus above standard GDP on h0.attn.c_attn.
+
+Hyper-parameters were therefore tuned on ONE dev layer only (GPT-2 h0.attn.c_attn, dev_*.jsonl), for both methods:
+- **Standard GDP:** delta in {0.01, 0.04}. Best is delta 0.01 (IBM-like default): 4.39% programming error at 500 iterations.
+- **Activation-aware GDP:** (PC, delta) in {(0.2, 0.01), (0.2, 0.04), (0.2, 0.08), (0.5, 0.04), (1.0, 0.04)}. Best is PC 0.2, delta 0.01: 4.41% at 35 iterations and 4.33% at 50 iterations, with 4-5 writes/cell (standard GDP uses 5 writes/cell at 500 iterations).
+
+On the dev layer, the error floors are equal, so H2 (3x lower error) is not met. H1 (at least 3x fewer iterations) is met at about 10x.
+
+These configs are FROZEN for the 11 test layers of GPT-2 and for all 12 Qwen layers. H1 is evaluated against standard GDP's BEST point over 0-500 iterations, not its 500-iteration point (which can be worse). The dev layer is excluded from the test count.
