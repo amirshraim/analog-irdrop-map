@@ -1,5 +1,14 @@
-Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 1994.71it/s]
-Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 3246.72it/s]
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights:   3%|▎         | 4/148 [00:00<00:07, 18.60it/s]Loading weights:   4%|▍         | 6/148 [00:00<00:13, 10.59it/s]Loading weights:   5%|▌         | 8/148 [00:00<00:11, 12.69it/s]Loading weights:   7%|▋         | 10/148 [00:01<00:22,  6.01it/s]Loading weights:   8%|▊         | 12/148 [00:01<00:17,  7.66it/s]Loading weights:   9%|▉         | 14/148 [00:01<00:20,  6.55it/s]Loading weights:  16%|█▌        | 23/148 [00:02<00:08, 15.26it/s]Loading weights:  18%|█▊        | 26/148 [00:02<00:07, 16.18it/s]Loading weights:  20%|█▉        | 29/148 [00:02<00:06, 17.66it/s]Loading weights:  22%|██▏       | 32/148 [00:02<00:06, 18.99it/s]Loading weights:  28%|██▊       | 41/148 [00:02<00:03, 31.34it/s]Loading weights:  30%|███       | 45/148 [00:02<00:03, 31.51it/s]Loading weights:  33%|███▎      | 49/148 [00:03<00:05, 19.06it/s]Loading weights:  40%|███▉      | 59/148 [00:03<00:03, 26.61it/s]Loading weights:  43%|████▎     | 63/148 [00:03<00:05, 15.90it/s]Loading weights:  49%|████▊     | 72/148 [00:04<00:03, 23.99it/s]Loading weights:  57%|█████▋    | 85/148 [00:04<00:01, 33.19it/s]Loading weights:  69%|██████▉   | 102/148 [00:04<00:00, 48.79it/s]Loading weights: 100%|██████████| 148/148 [00:04<00:00, 33.54it/s]
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 2904.78it/s]
 [transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (2403644 > 1024). Running this sequence through the model will result in indexing errors
-0 2.1297 10
-50 1.0305 371
+0 2.1297 28
+50 1.0305 390
+100 0.7341 754
+150 0.6941 1128
+200 0.6536 1498
+250 0.5879 1870
+300 0.5493 2239
+350 0.587 2593
+[transformers] `loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+ppl teacher 31.974464742417357 student 32.11514143951948 ratio 1.0043996576091392
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  6.78it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  6.77it/s]
