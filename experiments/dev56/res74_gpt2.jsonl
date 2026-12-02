@@ -1,0 +1,4 @@
+{"model": "gpt2", "seed": 1, "digital_prefill": false, "kl": 0.19709532770017782, "top1": 0.8170572916666666}
+{"model": "gpt2", "seed": 1, "digital_prefill": true, "kl": 0.13888454965005317, "top1": 0.84765625}
+{"model": "gpt2", "seed": 2, "digital_prefill": false, "kl": 0.2630557504793008, "top1": 0.7916666666666666}
+{"model": "gpt2", "seed": 2, "digital_prefill": true, "kl": 0.16715854421878854, "top1": 0.8326822916666666}
