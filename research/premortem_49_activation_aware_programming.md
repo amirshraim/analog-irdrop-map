@@ -232,3 +232,9 @@ Report Spearman correlation of the ratio with anisotropy (max/median channel RMS
 Qwen2.5-0.5B, 15 layers (experiments/exp18/gdp_fb_qwen_out.jsonl). Ratio best-GDP / ours: median 2.42 (gate 3), >= 2x on 11 of 15 (gate 12).
 Range 0.59x (layer 0 q_proj, ours worse) to 12.6x (layer 23 down_proj, anisotropy 98). Spearman(ratio, anisotropy) = 0.20: the anisotropy
 hypothesis is not supported except for the single extreme layer. GDP with real activations was worse than GDP with random inputs on 14 of 15 layers.
+
+### Caveat found later (idea 70 diagnosis, 2026-12-02 00:45 UTC, experiments/exp18/diag_gdp.py)
+Our simulated GDP stalls/diverges because it applies SET pulses only: the common mode min(g+, g-) grows from 0.02 to 0.4-0.7 of gmax
+over 300 iterations and 0.2-1.7% of devices saturate (GPT-2 h11.mlp.c_proj). Real IBM GDP deployments handle this with RESET/refresh,
+so our GDP baseline is weaker than IBM's real method at high iteration counts. The 49b/49c ratios used the best over iterations 30/100/300,
+which limits but does not remove this bias. This makes the closed verdict on 49 safer, not weaker.
