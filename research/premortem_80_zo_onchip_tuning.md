@@ -24,3 +24,11 @@ gate uses the ratio metric.
 
 **Gate 3 (pre-registered before run):** same test on the HWA-distilled GPT-2 (what real deployments use):
 G0 = colcal/digital - 1, G1 = tuned/digital_tuned - 1; PASS if G1 <= 0.5 G0 and G0 >= 3%.
+
+**Gate 3 result: FAIL.** HWA GPT-2 (ub_ln_model.py, res80_ub_hwa.json, log_hwa.txt, 2 seeds): digital 46.3,
+digital LN-tuned 38.3; per-column cal 50.9/51.8 -> G0 = 10.0%/11.9%; cal + LN tuning 43.6/42.9 ->
+G1 = 13.7%/12.1%. The relative analog-vs-digital gap does NOT shrink (G1 >= G0): all of the ppl gain from
+loss-based LN tuning is domain adaptation that the digital model gets equally. Even with exact gradients
+(the best case for ZO), tuning the digital norm parameters does not compensate the chip error beyond
+per-column calibration on a hardware-aware model. The narrow pass of gate 2 on the plain model was the
+absolute metric being inflated by domain adaptation. Idea 80 closed; the ZO step was not run.
