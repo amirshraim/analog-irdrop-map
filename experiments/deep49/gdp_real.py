@@ -56,7 +56,7 @@ class Core:
         s.mvms += X.shape[0]
         L = 2 ** (s.p['in_bits'] - 1) - 1; Xq = torch.round(X * L) / L
         Y = Xq @ s.weights()
-        ymax = s.p['adc_range'] * math.sqrt(s.r) * s.ndev
+        ymax = s.ymax if getattr(s, 'ymax', None) else s.p['adc_range'] * math.sqrt(s.r) * s.ndev
         Y = Y * (1 - s.p['irdrop'] * (Y.abs() / ymax).clamp(max=1))          # compressive nonlinearity
         Y = Y + s.p['out_noise'] * ymax * torch.randn(Y.shape, generator=s.g, dtype=DT)
         Lq = 2 ** (s.p['adc_bits'] - 1) - 1
@@ -74,18 +74,24 @@ def iterative(core, iters=20, margin=0.02, beta=1.0):
         core.G = core.write(core.U, m)
     return core
 
-def gdp(core, iters=200, B=512, eta=None, delta=0.01, inputs=None):
-    A = core.U.clone()
+def gdp(core, iters=200, B=512, eta=None, delta=0.01, inputs=None, ymax=None, precond=None):
+    A = core.U.clone(); old = getattr(core, 'ymax', None); core.ymax = ymax
     for t in range(iters):
         X = inputs(B) if inputs else (2 * torch.rand(B, core.r, generator=core.g, dtype=DT) - 1)
         Yt = core.mvm(X); Y = core.ideal(X)
-        nrm = Y.pow(2).sum(1, keepdim=True).clamp(min=1e-12)
+        nrm = Y.pow(2).sum(1, keepdim=True).mean().clamp(min=1e-12)   # batch-mean norm (robust for sparse real inputs)
         grad = 2 * X.T @ ((Yt - Y) / nrm) / B          # dL/dW (signed weights)
+        if precond is not None:                          # diagonal (per-row) preconditioned LS step: scale-free
+            H = X.T @ X; H = H + 0.05 * H.diagonal().mean() * torch.eye(core.r, dtype=DT); step = precond * torch.linalg.solve(H, X.T @ (Yt - Y))   # damped Gauss-Newton (activation-aware) step
+            A = (A - step * core.sign * (core.ndev / core.ndev)).clamp(0, 1.3)
+            I = A - core.U; m = I.abs() >= delta
+            core.U = torch.where(m, core.U + I, core.U); core.G = core.write(core.U, m); continue
         grad_dev = grad * core.sign                     # chain rule to tuned-device conductance
-        e = eta if eta is not None else 1.0 / (X.pow(2).mean() * core.r) * 0.5 * float(nrm.mean())
+        e = (eta if eta is not None else 30.0) * (core.r / 3) / X.pow(2).sum(1).mean().item()  # input-energy normalised lr
         A = (A - e * grad_dev).clamp(0, 1.3)
         I = A - core.U; m = I.abs() >= delta
         core.U = torch.where(m, core.U + I, core.U); core.G = core.write(core.U, m)
+    core.ymax = old
     return core
 
 def errors(core, X):
