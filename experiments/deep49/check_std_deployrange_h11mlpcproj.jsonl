@@ -1,0 +1,10 @@
+{"its": 0, "total": 0.33845714018289413, "floor": 0.0880537913769153, "prog": 0.32680233408734083, "writes_per_cell": 1.1460596720377605, "layer": "transformer.h.11.mlp.c_proj", "mode": "std", "shape": [3072, 768]}
+{"its": 5, "total": 0.32829824819946574, "floor": 0.0880537913769153, "prog": 0.3162692991660567, "writes_per_cell": 2.436094495985243, "layer": "transformer.h.11.mlp.c_proj", "mode": "std", "shape": [3072, 768]}
+{"its": 10, "total": 0.3543092078682053, "floor": 0.0880537913769153, "prog": 0.34319315932044125, "writes_per_cell": 3.4916873508029513, "layer": "transformer.h.11.mlp.c_proj", "mode": "std", "shape": [3072, 768]}
+{"its": 20, "total": 0.42733138602135745, "floor": 0.0880537913769153, "prog": 0.4181610255668085, "writes_per_cell": 5.600805070665148, "layer": "transformer.h.11.mlp.c_proj", "mode": "std", "shape": [3072, 768]}
+{"its": 35, "total": 0.4896333796018156, "floor": 0.0880537913769153, "prog": 0.4816506786504575, "writes_per_cell": 8.689204745822483, "layer": "transformer.h.11.mlp.c_proj", "mode": "std", "shape": [3072, 768]}
+{"its": 50, "total": 0.5231324874678894, "floor": 0.0880537913769153, "prog": 0.5156686235059218, "writes_per_cell": 11.679754045274523, "layer": "transformer.h.11.mlp.c_proj", "mode": "std", "shape": [3072, 768]}
+{"its": 100, "total": 0.5839532911418036, "floor": 0.0880537913769153, "prog": 0.5772763428891702, "writes_per_cell": 21.74437756008572, "layer": "transformer.h.11.mlp.c_proj", "mode": "std", "shape": [3072, 768]}
+{"its": 167, "total": 0.6239563628036375, "floor": 0.0880537913769153, "prog": 0.6177119656500878, "writes_per_cell": 35.043788486056854, "layer": "transformer.h.11.mlp.c_proj", "mode": "std", "shape": [3072, 768]}
+{"its": 300, "total": 0.6671070455041118, "floor": 0.0880537913769153, "prog": 0.661270247316009, "writes_per_cell": 61.449685414632164, "layer": "transformer.h.11.mlp.c_proj", "mode": "std", "shape": [3072, 768]}
+{"its": 500, "total": 0.7028037079213146, "floor": 0.0880537913769153, "prog": 0.6972657898478164, "writes_per_cell": 101.40542221069336, "layer": "transformer.h.11.mlp.c_proj", "mode": "std", "shape": [3072, 768]}
