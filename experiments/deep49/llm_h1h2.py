@@ -57,8 +57,11 @@ def run(W, Xc, Xe, mode, ndev=2, seed=1):
                         writes_per_cell=sum(c.writes for c in L.cores) / W.numel()))
     return res
 for l in LAYERS[:int(os.environ.get("NL", len(LAYERS)))] if not os.environ.get("ONLY") else [LAYERS[int(os.environ["ONLY"])]]:
+    # DONE_SKIP: resume after container restarts
+    done_modes = set(json.loads(x)['mode'] for x in open(OUT) if json.loads(x)['layer'] == l and json.loads(x)['its'] == ITS[-1]) if os.path.exists(OUT) else set()
+    if done_modes >= set(os.environ.get('MODES', 'std,act').split(',')): continue
     W = getW(l); Xc = grab(cal, l); Xe = grab(ev, l)
-    for mode in os.environ.get('MODES', 'std,act').split(','):
+    for mode in [md for md in os.environ.get('MODES', 'std,act').split(',') if md not in done_modes]:
         for r in run(W, Xc, Xe, mode):
             r.update(layer=l, mode=mode, shape=list(W.shape)); print(json.dumps(r), flush=True)
             open(OUT, 'a').write(json.dumps(r) + '\n')
