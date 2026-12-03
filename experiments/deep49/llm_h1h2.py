@@ -50,7 +50,7 @@ def run(W, Xc, Xe, mode, ndev=2, seed=1):
         for c, sl in zip(L.cores, L.sl):
             if mode == 'std': inp = None
             else: inp = (lambda B, sl=sl: Xc_[torch.randint(0, Xc_.shape[0], (B,), generator=g)][:, sl])
-            gdp(c, iters=t - done, B=512, eta=ETA, delta=float(os.environ.get('DS', '0.01')) if mode == 'std' else float(os.environ.get('DA', '0.01')), inputs=inp, ymax=None if mode == 'std' else c.ymax, precond=None if mode == 'std' else float(os.environ.get('PC', '0.2')))
+            gdp(c, iters=t - done, B=512, eta=ETA, delta=float(os.environ.get('DS', '0.01')) if mode == 'std' else float(os.environ.get('DA', '0.01')), inputs=inp, ymax=(c.ymax if os.environ.get('STD_DEPLOY_RANGE') else None) if mode == 'std' else c.ymax, precond=None if mode == 'std' else float(os.environ.get('PC', '0.2')))
         done = t
         tot = ((L.mvm(Xe_) - Y).norm() / Y.norm()).item()
         res.append(dict(its=t, total=tot, floor=fl, prog=math.sqrt(max(tot ** 2 - fl ** 2, 0)),
