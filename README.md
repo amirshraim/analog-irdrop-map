@@ -10,6 +10,7 @@ Code, raw data and paper for:
 > Design Map, and the Limits of an Approximate IR-Drop Model.* Preprint, 2026.
 > Zenodo, 2026. DOI: [10.5281/zenodo.24711651](https://doi.org/10.5281/zenodo.24711651) ·
 > PDF: [`paper/arxiv/main.pdf`](paper/arxiv/main.pdf)
+> DOI: [10.5281/zenodo.24711651](https://doi.org/10.5281/zenodo.24711651) (Zenodo preprint, CC BY 4.0)
 
 **Status and limits.** This is a preprint and has not been peer-reviewed yet. All results come
 from simulation: the IR-drop solver is checked against the ngspice circuit simulator, and the
