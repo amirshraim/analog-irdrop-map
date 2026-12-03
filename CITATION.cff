@@ -4,6 +4,7 @@ title: "analog-irdrop-map: code and data for 'Where Does IR Drop Matter for Anal
 authors:
   - family-names: Shraim
     given-names: Amir
+    orcid: "https://orcid.org/0009-0001-5353-9507"
 repository-code: "https://github.com/amirshraim/analog-irdrop-map"
 license: MIT
 keywords:
@@ -17,6 +18,7 @@ preferred-citation:
   authors:
     - family-names: Shraim
       given-names: Amir
+    orcid: "https://orcid.org/0009-0001-5353-9507"
   title: "Where Does IR Drop Matter for Analog In-Memory Computing? A Circuit-Validated Design Map, and the Limits of an Approximate IR-Drop Model"
   year: 2026
   publisher:
