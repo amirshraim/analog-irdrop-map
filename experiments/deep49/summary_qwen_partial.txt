@@ -1,7 +1,0 @@
-model.layers.0.self_attn.q_proj std-best 0.0280@ 50 (w/c 2.7) | act-best 0.0313@ 50 | act hits std-best @- -> speedup never | H2 @100: std 0.0293 act 0.0333 ratio 0.88 
-model.layers.0.self_attn.o_proj std-best 0.1404@  5 (w/c 1.9) | act-best 0.1068@ 10 | act hits std-best @5 -> speedup 1.0x | H2 @100: std 0.1664 act 0.1327 ratio 1.25 
-model.layers.0.mlp.up_proj     std-best 0.0960@500 (w/c 3.2) | act-best 0.0916@ 50 | act hits std-best @50 -> speedup 10.0x | H2 @100: std 0.1375 act 0.0950 ratio 1.45 
-model.layers.0.mlp.down_proj   std-best 0.0563@500 (w/c 11.2) | act-best 0.0610@ 50 | act hits std-best @- -> speedup never | H2 @100: std 0.0630 act 0.0633 ratio 1.00 
-model.layers.11.self_attn.q_proj std-best 0.0694@167 (w/c 3.6) | act-best 0.0697@ 50 | act hits std-best @- -> speedup never | H2 @100: std 0.0740 act 0.0734 ratio 1.01 
-model.layers.11.self_attn.o_proj std-best 0.2332@ 50 (w/c 4.5) | act-best 0.1908@ 50 | act hits std-best @5 -> speedup 10.0x | H2 @100: std 0.2453 act 0.2000 ratio 1.23 
-H1 test layers with >=3x speedup: 2/6
