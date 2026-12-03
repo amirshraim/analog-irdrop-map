@@ -1,11 +1,21 @@
 # Where does IR drop matter for analog in-memory computing?
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24711651.svg)](https://doi.org/10.5281/zenodo.24711651)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Python 3.13](https://img.shields.io/badge/python-3.13-blue.svg)
+
 Code, raw data and paper for:
 
 > **Amir Shraim.** *Where Does IR Drop Matter for Analog In-Memory Computing? A Circuit-Validated
 > Design Map, and the Limits of an Approximate IR-Drop Model.* Preprint, 2026.
+> Zenodo, 2026. DOI: [10.5281/zenodo.24711651](https://doi.org/10.5281/zenodo.24711651) ·
 > PDF: [`paper/arxiv/main.pdf`](paper/arxiv/main.pdf)
 > DOI: [10.5281/zenodo.24711651](https://doi.org/10.5281/zenodo.24711651) (Zenodo preprint, CC BY 4.0)
+
+**Status and limits.** This is a preprint and has not been peer-reviewed yet. All results come
+from simulation: the IR-drop solver is checked against the ngspice circuit simulator, and the
+device parameters come from published measured chips, but nothing here was measured on a
+physical chip.
 
 Contact: amirjshraim@gmail.com · [LinkedIn](https://www.linkedin.com/in/amirshraim/)
 
@@ -76,3 +86,24 @@ research/       literature map, novelty check, notes for the next research line
 
 `experiments/exp15.py`, `dev17_7nm.py`, `cim/rotate.py` and `research/premortem_*.md` belong to the next research
 line and are not used by the paper.
+
+## Citing
+
+If you use this code or data, please cite the preprint (GitHub's "Cite this repository" button
+reads [`CITATION.cff`](CITATION.cff)):
+
+```bibtex
+@misc{shraim2026irdrop,
+  author    = {Shraim, Amir},
+  title     = {Where Does IR Drop Matter for Analog In-Memory Computing? A Circuit-Validated
+               Design Map, and the Limits of an Approximate IR-Drop Model},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24711651},
+  url       = {https://doi.org/10.5281/zenodo.24711651}
+}
+```
+
+## License
+
+Code is released under the [MIT License](LICENSE).
