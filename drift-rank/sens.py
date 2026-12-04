@@ -25,6 +25,7 @@ import os
 CLIP = os.environ.get("CLIP", "1") == "1"
 CTX = 1024
 TIMES = {"lammie": [0.0], "pcm": [20.0, 3600.0, 86400.0, 30 * 86400.0, 365 * 86400.0]}[SCEN]
+if os.environ.get("TIMES"): TIMES = [float(x) for x in os.environ["TIMES"].split(",")]
 
 
 class AdditiveProgNoise(BaseNoiseModel):
