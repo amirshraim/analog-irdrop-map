@@ -48,8 +48,13 @@ def rpu_config():
     r.mapping.digital_bias = True
     r.forward.inp_res = 1 / 254.0
     r.forward.out_res = 1 / 254.0
-    r.forward.out_noise = 0.0
+    r.forward.out_noise = float(os.environ.get("OUTNOISE", "0.0"))   # aihwkit default IOParameters: 0.06
     r.forward.w_noise = 0.0
+    for k, v in json.loads(os.environ.get("FWD", "{}")).items():   # ablation overrides of IOParameters
+        if k in ("noise_management", "bound_management"):
+            from aihwkit.simulator.configs import NoiseManagementType, BoundManagementType
+            v = (NoiseManagementType if k == "noise_management" else BoundManagementType)[v]
+        setattr(r.forward, k, v)
     if SCEN == "lammie":
         r.noise_model = AdditiveProgNoise()
         r.drift_compensation = None
@@ -139,7 +144,7 @@ def to_linear(m):
 
 base = ppl(fill=True)
 assert abs(ppl(upto=NB) - base) < 1e-4 * base and abs(ppl(upto=NB // 2) - base) < 1e-4 * base, 'prefix cache mismatch'
-print(json.dumps({"model": MODEL, "scen": SCEN, "ppl_digital": base, "nwin": NWIN, "ctx": CTX, "times": TIMES, "clip": CLIP}), flush=True)
+print(json.dumps({"model": MODEL, "scen": SCEN, "ppl_digital": base, "nwin": NWIN, "ctx": CTX, "times": TIMES, "clip": CLIP, "out_noise": os.environ.get("OUTNOISE", "0.0"), "fwd": os.environ.get("FWD", "{}")}), flush=True)
 fo = open(OUT, "a")
 for li, (name, m) in enumerate(projections()):
     if FILT and FILT not in name: continue

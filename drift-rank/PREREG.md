@@ -51,3 +51,16 @@ mapping within hours". Our 118-paper review (litreview/E_llm_analog.md) found no
 ## Honesty rules
 Gates are not changed after results. Every run is logged with its script and seed. If the result is STABLE,
 we report it to Corey as a confirmation (still useful: he said he had not checked).
+
+## Amendment 1 (2026-12-04 ~17:30 UTC, BEFORE any PCM-drift result was seen)
+- V1 outcome: PARTIAL. Block-0 attention output reproduces (Delta 41.4 vs 33.1, rank 1), but the paper's second tier
+  (b1/b2 c_fc, b0 mlp c_proj: 11.8-14.0) does NOT reproduce (we get 0.4-3.4) under any of 9 tested readings of the
+  under-specified setup (out_noise 0/0.06, noise/bound management, DAC/ADC resolution, noise relative to clipped or
+  unclipped range, 2x noise). Weight noise alone cannot produce the tier-2 values, so his runs likely include an
+  activation-side setting not stated in the letter. Decision: the gate is NOT relaxed; we report V1 as partial, run the
+  pre-registered time study on our fully specified config (the time comparison is internal: same config at all
+  times), and ask Corey for his exact rpu_config to rerun on it.
+- Compute (CPU only): Qwen2.5-0.5B uses 5 realizations, 4 windows x 1024 tokens, times {20 s, 1 day, 1 month}
+  (the gated times). GPT-2 unchanged (10 realizations, 8 windows, 5 times).
+- Robustness (added, not gated): GPT-2 rerun with aihwkit default output noise (0.06) to check that conclusions do not
+  depend on the IO configuration.

@@ -1,0 +1,44 @@
+{
+ "2.5": {
+  "prog_sigma": 0.4483,
+  "prog_sigma_eq": 0.4482,
+  "nu_mean": 0.0601,
+  "nu_mean_eq": 0.0601,
+  "median_G(1d)/G(prog)": 0.5991,
+  "eq": 0.6047
+ },
+ "5.0": {
+  "prog_sigma": 0.6085,
+  "prog_sigma_eq": 0.6096,
+  "nu_mean": 0.0493,
+  "nu_mean_eq": 0.0493,
+  "median_G(1d)/G(prog)": 0.6596,
+  "eq": 0.6616
+ },
+ "10.0": {
+  "prog_sigma": 0.8608,
+  "prog_sigma_eq": 0.8618,
+  "nu_mean": 0.049,
+  "nu_mean_eq": 0.049,
+  "median_G(1d)/G(prog)": 0.6624,
+  "eq": 0.6635
+ },
+ "17.5": {
+  "prog_sigma": 1.065,
+  "prog_sigma_eq": 1.0642,
+  "nu_mean": 0.049,
+  "nu_mean_eq": 0.049,
+  "median_G(1d)/G(prog)": 0.6629,
+  "eq": 0.6635
+ },
+ "25.0": {
+  "prog_sigma": 1.0539,
+  "prog_sigma_eq": 1.0554,
+  "nu_mean": 0.049,
+  "nu_mean_eq": 0.049,
+  "median_G(1d)/G(prog)": 0.663,
+  "eq": 0.6635
+ },
+ "nogdc": 0.5511,
+ "gdc": 1.0004
+}
