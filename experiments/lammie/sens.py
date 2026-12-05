@@ -65,6 +65,7 @@ if os.path.exists(OUT):
 base = ppl(); print(json.dumps({"base": base, "model": MODEL, "tokens": NWIN * L}), flush=True)
 projs = projections()
 if ONLY: projs = [p for p in projs if p in ONLY.split(",")]
+if os.environ.get("SKIP"): projs = [p for p in projs if p not in os.environ["SKIP"].split(",")]
 for k, name in enumerate(projs):
     par, child = parent(name); orig = getattr(par, child)
     lin = to_linear(orig)
