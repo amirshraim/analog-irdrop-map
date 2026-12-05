@@ -1,0 +1,15 @@
+{"layer": "model.layers.0.self_attn.q_proj", "aniso": 22.5, "gdp_random": 7.732334497823171e-05, "gdp_real": 0.0001637357078471774, "ours": 0.0001311809329942895, "ratio": 0.589440425626472}
+{"layer": "model.layers.0.self_attn.o_proj", "aniso": 11.4, "gdp_random": 0.0035038443497554883, "gdp_real": 0.0012740834830095057, "ours": 0.0009648453295621854, "ratio": 1.3205054157101452}
+{"layer": "model.layers.0.mlp.down_proj", "aniso": 16.7, "gdp_random": 0.00205344799592557, "gdp_real": 0.0025590992625412964, "ours": 0.001983917587196047, "ratio": 1.035047024724345}
+{"layer": "model.layers.6.self_attn.q_proj", "aniso": 17.3, "gdp_random": 0.0010612838387277289, "gdp_real": 0.003420243333602497, "ours": 0.0002886289762947922, "ratio": 3.676982998560002}
+{"layer": "model.layers.6.self_attn.o_proj", "aniso": 5.1, "gdp_random": 0.0011820906026957455, "gdp_real": 0.0024244827128290054, "ours": 0.0005457779362018545, "ratio": 2.165881990250614}
+{"layer": "model.layers.6.mlp.down_proj", "aniso": 10.3, "gdp_random": 0.004194492938027239, "gdp_real": 0.006127039123998967, "ours": 0.0019569240625188044, "ratio": 2.143411192271}
+{"layer": "model.layers.12.self_attn.q_proj", "aniso": 11.0, "gdp_random": 0.0010200431427310917, "gdp_real": 0.0025901455537989805, "ours": 0.00025788736921399097, "ratio": 3.955382327719492}
+{"layer": "model.layers.12.self_attn.o_proj", "aniso": 4.3, "gdp_random": 0.0016963035534760483, "gdp_real": 0.0024143329252471245, "ours": 0.0006777565198324848, "ratio": 2.5028214466978627}
+{"layer": "model.layers.12.mlp.down_proj", "aniso": 6.4, "gdp_random": 0.004433211903304538, "gdp_real": 0.006552448984755604, "ours": 0.003117159308854057, "ratio": 1.4221961292489391}
+{"layer": "model.layers.18.self_attn.q_proj", "aniso": 17.5, "gdp_random": 0.0017406105489866947, "gdp_real": 0.007520461376180572, "ours": 0.0005105831682492217, "ratio": 3.409063708377245}
+{"layer": "model.layers.18.self_attn.o_proj", "aniso": 4.9, "gdp_random": 0.0011239070162931523, "gdp_real": 0.0024858024332167507, "ours": 0.0004649380791168632, "ratio": 2.4173262349859193}
+{"layer": "model.layers.18.mlp.down_proj", "aniso": 12.2, "gdp_random": 0.004192885432346854, "gdp_real": 0.006606141023106256, "ours": 0.0010025713503170083, "ratio": 4.18213170665717}
+{"layer": "model.layers.23.self_attn.q_proj", "aniso": 17.1, "gdp_random": 0.0024607762958764557, "gdp_real": 0.01120971578942376, "ours": 0.0006500192518102611, "ratio": 3.7856975605312533}
+{"layer": "model.layers.23.self_attn.o_proj", "aniso": 7.3, "gdp_random": 0.0006954379992096078, "gdp_real": 0.00719872140955644, "ours": 0.00033045393800132833, "ratio": 2.1044929995865638}
+{"layer": "model.layers.23.mlp.down_proj", "aniso": 97.8, "gdp_random": 0.005471722855340932, "gdp_real": 0.00879088134792693, "ours": 0.0004353729759532627, "ratio": 12.567897314619549}

@@ -1,0 +1,10 @@
+{"its": 0, "total": 0.08601725860395855, "floor": 0.0261754858629635, "prog": 0.08193785887840907, "writes_per_cell": 1.2219328703703705, "layer": "transformer.h.0.attn.c_attn", "mode": "act", "shape": [768, 2304]}
+{"its": 5, "total": 0.08094294856941073, "floor": 0.0261754858629635, "prog": 0.07659376517020212, "writes_per_cell": 2.042162859881366, "layer": "transformer.h.0.attn.c_attn", "mode": "act", "shape": [768, 2304]}
+{"its": 10, "total": 0.07616849912646112, "floor": 0.0261754858629635, "prog": 0.07152960365481907, "writes_per_cell": 2.7189528853804976, "layer": "transformer.h.0.attn.c_attn", "mode": "act", "shape": [768, 2304]}
+{"its": 20, "total": 0.07606092556276677, "floor": 0.0261754858629635, "prog": 0.0714150427942359, "writes_per_cell": 4.10851146556713, "layer": "transformer.h.0.attn.c_attn", "mode": "act", "shape": [768, 2304]}
+{"its": 35, "total": 0.0757301287159213, "floor": 0.0261754858629635, "prog": 0.07106262263080224, "writes_per_cell": 6.18764411078559, "layer": "transformer.h.0.attn.c_attn", "mode": "act", "shape": [768, 2304]}
+{"its": 50, "total": 0.07488217428607775, "floor": 0.0261754858629635, "prog": 0.0701582779552657, "writes_per_cell": 8.150470874927661, "layer": "transformer.h.0.attn.c_attn", "mode": "act", "shape": [768, 2304]}
+{"its": 100, "total": 0.07521410923862212, "floor": 0.0261754858629635, "prog": 0.07051245399500133, "writes_per_cell": 14.952073273835358, "layer": "transformer.h.0.attn.c_attn", "mode": "act", "shape": [768, 2304]}
+{"its": 167, "total": 0.07521081064398434, "floor": 0.0261754858629635, "prog": 0.07050893544482903, "writes_per_cell": 23.616666440610533, "layer": "transformer.h.0.attn.c_attn", "mode": "act", "shape": [768, 2304]}
+{"its": 300, "total": 0.0749620124540461, "floor": 0.0261754858629635, "prog": 0.07024348547017269, "writes_per_cell": 40.04983407479745, "layer": "transformer.h.0.attn.c_attn", "mode": "act", "shape": [768, 2304]}
+{"its": 500, "total": 0.07502248743745193, "floor": 0.0261754858629635, "prog": 0.07030801918089025, "writes_per_cell": 63.607265331127024, "layer": "transformer.h.0.attn.c_attn", "mode": "act", "shape": [768, 2304]}

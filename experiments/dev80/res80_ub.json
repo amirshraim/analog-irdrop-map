@@ -1,0 +1,22 @@
+{
+ "digital": 49.811395112090814,
+ "digital_ln_tuned": 39.502045729217805,
+ "1": {
+  "gdc": 68.94414694506105,
+  "colcal": 61.1636128323606,
+  "colcal+ln_tuned": 44.94245115252153,
+  "ln_tuned_only": 46.2412546765415,
+  "gap_closed_vs_colcal": 1.4288980426155513,
+  "fair_remaining_gap_after_tuning": 0.1377246500243836,
+  "fair_gap_closed": 0.7488452521740961
+ },
+ "2": {
+  "gdc": 69.99230797286181,
+  "colcal": 61.85365291085212,
+  "colcal+ln_tuned": 45.08050019887293,
+  "ln_tuned_only": 45.89030757053675,
+  "gap_closed_vs_colcal": 1.392857800611486,
+  "fair_remaining_gap_after_tuning": 0.14121938159595127,
+  "fair_gap_closed": 0.7504226687448773
+ }
+}

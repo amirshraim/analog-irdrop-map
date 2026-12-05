@@ -1,0 +1,13 @@
+model.layers.0.self_attn.q_proj std-best 0.0280@ 50 (w/c 2.7) | act-best 0.0313@ 50 | act hits std-best @- -> speedup never | H2 @100: std 0.0293 act 0.0333 ratio 0.88 
+model.layers.0.self_attn.o_proj std-best 0.1404@  5 (w/c 1.9) | act-best 0.1068@ 10 | act hits std-best @5 -> speedup 1.0x | H2 @100: std 0.1664 act 0.1327 ratio 1.25 
+model.layers.0.mlp.up_proj     std-best 0.0960@500 (w/c 3.2) | act-best 0.0916@ 50 | act hits std-best @50 -> speedup 10.0x | H2 @100: std 0.1375 act 0.0950 ratio 1.45 
+model.layers.0.mlp.down_proj   std-best 0.0563@500 (w/c 11.2) | act-best 0.0610@ 50 | act hits std-best @- -> speedup never | H2 @100: std 0.0630 act 0.0633 ratio 1.00 
+model.layers.11.self_attn.q_proj std-best 0.0694@167 (w/c 3.6) | act-best 0.0697@ 50 | act hits std-best @- -> speedup never | H2 @100: std 0.0740 act 0.0734 ratio 1.01 
+model.layers.11.self_attn.o_proj std-best 0.2332@ 50 (w/c 4.5) | act-best 0.1908@ 50 | act hits std-best @5 -> speedup 10.0x | H2 @100: std 0.2453 act 0.2000 ratio 1.23 
+model.layers.11.mlp.up_proj    std-best 0.1671@500 (w/c 8.0) | act-best 0.1579@ 50 | act hits std-best @50 -> speedup 10.0x | H2 @100: std 0.1882 act 0.1664 ratio 1.13 
+model.layers.11.mlp.down_proj  std-best 0.1415@ 50 (w/c 3.8) | act-best 0.1329@ 50 | act hits std-best @10 -> speedup 5.0x | H2 @100: std 0.1482 act 0.1394 ratio 1.06 
+model.layers.23.self_attn.q_proj std-best 0.0786@500 (w/c 7.4) | act-best 0.0786@ 50 | act hits std-best @- -> speedup never | H2 @100: std 0.0897 act 0.0823 ratio 1.09 
+model.layers.23.self_attn.o_proj std-best 0.1746@  5 (w/c 1.7) | act-best 0.1332@ 10 | act hits std-best @5 -> speedup 1.0x | H2 @100: std 0.2241 act 0.1511 ratio 1.48 
+model.layers.23.mlp.up_proj    std-best 0.0627@500 (w/c 3.0) | act-best 0.0601@ 50 | act hits std-best @35 -> speedup 14.3x | H2 @100: std 0.0915 act 0.0615 ratio 1.49 
+model.layers.23.mlp.down_proj  std-best 0.0911@ 50 (w/c 3.0) | act-best 0.0887@ 50 | act hits std-best @10 -> speedup 5.0x | H2 @100: std 0.0933 act 0.0960 ratio 0.97 
+H1 test layers with >=3x speedup: 6/12

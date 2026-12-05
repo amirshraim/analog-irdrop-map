@@ -1,0 +1,5 @@
+{"model": "EleutherAI/pythia-410m@step13000", "params_M": 405.334016, "kl": 0.10494161350652575, "ppl_dig": 38.959653216119975, "ppl_ana": 43.445507080241995, "ppl_ratio": 1.1151410111182907}
+{"model": "EleutherAI/pythia-410m@step36000", "params_M": 405.334016, "kl": 0.1477717044763267, "ppl_dig": 33.13447433097675, "ppl_ana": 39.060500362375464, "ppl_ratio": 1.1788477454690927}
+{"model": "EleutherAI/pythia-410m@step72000", "params_M": 405.334016, "kl": 0.20197401568293571, "ppl_dig": 30.144919737710627, "ppl_ana": 37.43596627647082, "ppl_ratio": 1.2418665102511206}
+{"model": "EleutherAI/pythia-410m@step143000", "params_M": 405.334016, "kl": 0.6115793529897928, "ppl_dig": 27.768996388488812, "ppl_ana": 55.559694629446696, "ppl_ratio": 2.0007815137488394}
+done

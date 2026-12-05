@@ -1,0 +1,13 @@
+transformer.h.0.attn.c_attn    std-best 0.0439@500 (w/c 4.5) | act-best 0.0433@ 50 | act hits std-best @50 -> speedup 10.0x | H2 @100: std 0.0561 act 0.0445 ratio 1.26 (dev)
+transformer.h.0.attn.c_proj    std-best 0.0895@ 50 (w/c 2.7) | act-best 0.0783@ 50 | act hits std-best @10 -> speedup 5.0x | H2 @100: std 0.0919 act 0.0845 ratio 1.09 
+transformer.h.0.mlp.c_fc       std-best 0.0860@ 50 (w/c 2.2) | act-best 0.0774@ 50 | act hits std-best @10 -> speedup 5.0x | H2 @100: std 0.0903 act 0.0814 ratio 1.11 
+transformer.h.0.mlp.c_proj     std-best 0.6248@  0 (w/c 1.1) | act-best 0.4212@ 35 | act hits std-best @0 -> speedup infx | H2 @100: std 0.9167 act 0.4431 ratio 2.07 
+transformer.h.5.attn.c_attn    std-best 0.0624@500 (w/c 3.4) | act-best 0.0663@ 50 | act hits std-best @- -> speedup never | H2 @100: std 0.0837 act 0.0692 ratio 1.21 
+transformer.h.5.attn.c_proj    std-best 0.1563@ 50 (w/c 3.1) | act-best 0.1618@ 50 | act hits std-best @- -> speedup never | H2 @100: std 0.1681 act 0.1642 ratio 1.02 
+transformer.h.5.mlp.c_fc       std-best 0.0513@500 (w/c 4.0) | act-best 0.0497@ 50 | act hits std-best @50 -> speedup 10.0x | H2 @100: std 0.0712 act 0.0511 ratio 1.39 
+transformer.h.5.mlp.c_proj     std-best 0.2374@ 50 (w/c 5.0) | act-best 0.2186@ 50 | act hits std-best @10 -> speedup 5.0x | H2 @100: std 0.2440 act 0.2305 ratio 1.06 
+transformer.h.11.attn.c_attn   std-best 0.0790@500 (w/c 4.4) | act-best 0.0766@ 50 | act hits std-best @50 -> speedup 10.0x | H2 @100: std 0.1017 act 0.0786 ratio 1.29 
+transformer.h.11.attn.c_proj   std-best 0.0982@  5 (w/c 2.3) | act-best 0.0853@ 10 | act hits std-best @5 -> speedup 1.0x | H2 @100: std 0.1255 act 0.1200 ratio 1.05 
+transformer.h.11.mlp.c_fc      std-best 0.0582@500 (w/c 4.8) | act-best 0.0660@ 50 | act hits std-best @- -> speedup never | H2 @100: std 0.0781 act 0.0670 ratio 1.17 
+transformer.h.11.mlp.c_proj    std-best 0.2914@  5 (w/c 2.5) | act-best 0.2170@ 50 | act hits std-best @5 -> speedup 1.0x | H2 @100: std 0.3514 act 0.2282 ratio 1.54 
+H1 test layers with >=3x speedup: 6/11
