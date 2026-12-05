@@ -1,0 +1,81 @@
+{
+ "K": 9,
+ "ref": "20.0",
+ "D_ref": [
+  "lm_head",
+  "transformer.h.0.attn.c_proj",
+  "transformer.h.1.mlp.c_fc",
+  "transformer.h.11.attn.c_proj",
+  "transformer.h.2.attn.c_attn",
+  "transformer.h.3.attn.c_attn",
+  "transformer.h.5.attn.c_attn",
+  "transformer.h.6.attn.c_attn",
+  "transformer.h.8.attn.c_attn"
+ ],
+ "86400.0": {
+  "D_t": [
+   "lm_head",
+   "transformer.h.0.attn.c_proj",
+   "transformer.h.1.mlp.c_fc",
+   "transformer.h.11.attn.c_proj",
+   "transformer.h.2.attn.c_attn",
+   "transformer.h.4.attn.c_attn",
+   "transformer.h.5.attn.c_attn",
+   "transformer.h.6.attn.c_attn",
+   "transformer.h.8.attn.c_attn"
+  ],
+  "same": false,
+  "ref": [
+   342.9262310316392,
+   278.4020988167611,
+   279.8782231852023,
+   358.96091835809267,
+   288.0785771306655
+  ],
+  "oracle": [
+   311.5288757614097,
+   270.8776290983408,
+   276.85869821195195,
+   348.62796012253546,
+   294.87648616037427
+  ],
+  "regret_mean": 0.032024184698787546,
+  "regret_ci": [
+   -0.0029011642561959,
+   0.07509031553214925
+  ]
+ },
+ "2592000.0": {
+  "D_t": [
+   "lm_head",
+   "transformer.h.0.attn.c_proj",
+   "transformer.h.1.mlp.c_fc",
+   "transformer.h.11.attn.c_proj",
+   "transformer.h.2.attn.c_attn",
+   "transformer.h.4.attn.c_attn",
+   "transformer.h.5.attn.c_attn",
+   "transformer.h.6.attn.c_attn",
+   "transformer.h.8.attn.c_attn"
+  ],
+  "same": false,
+  "ref": [
+   488.35013976240174,
+   370.7167059885064,
+   393.58271620621554,
+   507.10159425009306,
+   400.30846889077355
+  ],
+  "oracle": [
+   424.30740011834047,
+   379.78180536672824,
+   436.2913487394942,
+   480.4349865510633,
+   399.8414624912355
+  ],
+  "regret_mean": 0.018248411741207372,
+  "regret_ci": [
+   -0.05717826099899431,
+   0.10337563348380212
+  ]
+ }
+}
