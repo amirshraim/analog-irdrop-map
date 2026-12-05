@@ -30,8 +30,11 @@ read at all times (paired). Device model matches its equations within 1%; GDC re
 
 - Mapping regret (GPT-2; top 9 digital, 40 analog): choosing the digital set from the 20 s ranking instead of the
   ranking at deployment time costs +3.2% [-0.3%, 7.5%] at 1 day and +1.8% [-5.7%, 10.3%] at 1 month: not significant.
-- Concentration: GPT-2 block-0 attention output Delta 26.5 -> 47.2 (1 month), share of the summed Delta 64% -> 71%;
-  Qwen layer-2 down_proj Delta 13.9 -> 28.3 (1 day) -> 50.9 (1 month), share 41% -> 58% -> 71%.
+- Concentration (in our simulation; one-at-a-time Delta is not additive, so "share of the summed Delta" is a descriptive
+  index, not a budget): Qwen layer-2 down_proj Delta 13.9 -> 50.9 at 1 month, share 42% [32, 49] -> 71% [59, 77]
+  (bootstrap 95% CI over realizations; median-based share 43% -> 70%, so not one outlier realization; per-realization
+  Delta at 1 month ranges 25-86). GPT-2 block-0 attention output 26.5 -> 47.2, share 64% [61, 66] -> 71% [65, 75]:
+  a weaker effect, CIs overlap.
 - Qwen's profile has the same shape as GPT-2's: one early-block outlier (L2 down_proj, the layer that creates the
   known massive activations), then output-facing projections (L23 down_proj, L23 o_proj) and L3 down_proj.
 - Noise model matters more than time. Under the PCM model the analog GPT-2 LM head is catastrophic at all times
