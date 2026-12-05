@@ -518,3 +518,4 @@
 [transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (287644 > 1024). Running this sequence through the model will result in indexing errors
 [transformers] `loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
 {"base": 30.81223351380545, "model": "gpt2", "tokens": 16384}
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!

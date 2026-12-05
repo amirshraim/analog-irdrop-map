@@ -1,3 +1,10 @@
+# STATUS: SUPERSEDED / INVALID CONFIG (2026-12-05)
+These runs used aihwkit mapping.weight_scaling_omega = 0.0 (library default), which the dedicated drift thread
+showed breaks ADC/GDC scaling; its corrected study (omega = 1.0) lives on branch claude/project-thread-acp9yd
+(analog-irdrop-map PR #18) and in /mnt/project-files/veqic-report/drift-rank/. Do NOT cite the verdicts below.
+Kept only as a record. Still-useful side observations: lm_head blow-up from the ln_f outlier channel under
+per-token 8-bit DAC, and the FFN-tier probe (no tested IO/noise variant gives Corey's 12-14).
+
 # Lammie drift-ranking replication: running notes
 
 ## GPT-2 (48 block projections, n=10 seeds, 16x1024 WikiText-103 test tokens; base PPL 30.81)
