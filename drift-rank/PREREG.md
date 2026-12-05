@@ -64,3 +64,14 @@ we report it to Corey as a confirmation (still useful: he said he had not checke
   (the gated times). GPT-2 unchanged (10 realizations, 8 windows, 5 times).
 - Robustness (added, not gated): GPT-2 rerun with aihwkit default output noise (0.06) to check that conclusions do not
   depend on the IO configuration.
+
+## Amendment 2 (2026-12-05): bug found, all PCM results so far INVALID and rerun (protocol 5.7)
+- Bug: aihwkit's default `mapping.weight_scaling_omega = 0` stores raw weights in the tile, so the 8-bit ADC sees
+  outputs whose size depends on the model's weight magnitude (Qwen weights are ~6x smaller than GPT-2's). With drift,
+  outputs shrink before the ADC and the GDC read-out (mean |output| for one-hot inputs) collapses into ADC rounding:
+  on Qwen L4 gate_proj the GDC factor became 25x at 1 day (relative error 28, not a physical effect of PCM).
+- Fix: `weight_scaling_omega = 1.0` (each tile's max |w| mapped to the full range, standard aihwkit practice).
+  After the fix: L4 gate_proj relative error 0.07 (20 s) -> 0.10 (1 day), GDC scale 1.00.
+- Consequence: the GPT-2 drift results and mapping regret reported on 2026-12-04 and the partial Qwen run are withdrawn
+  (moved to `invalid_omega0/`). Both are rerun with the fix. Gates, metrics, models, times and budgets unchanged.
+- V1 with the fix: b0 attn c_proj Delta = 29.7 (paper 33.1); tier 2 still not reproduced (0.5-0.7).

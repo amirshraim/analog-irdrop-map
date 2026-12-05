@@ -47,6 +47,7 @@ def rpu_config():
     r.mapping.max_input_size = 512
     r.mapping.max_output_size = 512
     r.mapping.digital_bias = True
+    r.mapping.weight_scaling_omega = float(os.environ.get("OMEGA", "1.0"))   # map max |w| of each tile to full range (fix 2026-12-05)
     r.forward.inp_res = 1 / 254.0
     r.forward.out_res = 1 / 254.0
     r.forward.out_noise = float(os.environ.get("OUTNOISE", "0.0"))   # aihwkit default IOParameters: 0.06
@@ -145,10 +146,12 @@ def to_linear(m):
 
 base = ppl(fill=True)
 assert abs(ppl(upto=NB) - base) < 1e-4 * base and abs(ppl(upto=NB // 2) - base) < 1e-4 * base, 'prefix cache mismatch'
-print(json.dumps({"model": MODEL, "scen": SCEN, "ppl_digital": base, "nwin": NWIN, "ctx": CTX, "times": TIMES, "clip": CLIP, "out_noise": os.environ.get("OUTNOISE", "0.0"), "fwd": os.environ.get("FWD", "{}")}), flush=True)
+print(json.dumps({"model": MODEL, "scen": SCEN, "ppl_digital": base, "nwin": NWIN, "ctx": CTX, "times": TIMES, "clip": CLIP, "out_noise": os.environ.get("OUTNOISE", "0.0"), "fwd": os.environ.get("FWD", "{}"), "omega": os.environ.get("OMEGA", "1.0")}), flush=True)
+DONE = {json.loads(l)["layer"] for l in open(OUT)} if os.path.exists(OUT) else set()   # resume after a crash
 fo = open(OUT, "a")
 for li, (name, m) in enumerate(projections()):
     if FILT and FILT not in name: continue
+    if name in DONE: continue
     W, b = to_linear(m)
     blk = NB if "lm_head" in name else int([p for p in name.split(".") if p.isdigit()][0])
     if CLIP: W = W.clamp(-2.5 * W.std(), 2.5 * W.std())   # Gaussian 2.5-sigma clip (aihwkit clip acts only in training)
