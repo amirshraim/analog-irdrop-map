@@ -1,0 +1,21 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 4268.54it/s]
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (283287 > 1024). Running this sequence through the model will result in indexing errors
+[transformers] `loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+{"model": "gpt2", "scen": "pcm", "ppl_digital": 27.147725129441913, "nwin": 8, "ctx": 1024, "times": [20.0, 3600.0, 86400.0, 2592000.0, 31536000.0], "clip": true, "out_noise": "0.0", "fwd": "{}"}
+86400.0 ref 0 713.2628228260005
+86400.0 ref 1 819.7777367793102
+86400.0 ref 2 850.5836865494367
+86400.0 ref 3 766.7957718456764
+86400.0 ref 4 825.3115457596743
+86400.0 oracle 0 580.8700043051789
+86400.0 oracle 1 543.5734524397299
+86400.0 oracle 2 604.7893921415812
+86400.0 oracle 3 813.8740233719305
+86400.0 oracle 4 566.7986951639725
+86400.0 regret 0.3237288576348698 [0.11888246400470384, 0.4906642676319585]
+2592000.0 ref 0 1329.0589440504002
+2592000.0 ref 1 1550.467546966694
+2592000.0 ref 2 1413.6399442547308
+2592000.0 ref 3 2302.5053722439707
+2592000.0 ref 4 1456.0697625290766
