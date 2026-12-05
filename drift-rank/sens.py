@@ -62,7 +62,7 @@ def rpu_config():
         r.drift_compensation = None
     else:
         r.noise_model = PCMLikeNoiseModel(g_max=25.0)
-        r.drift_compensation = GlobalDriftCompensation()
+        r.drift_compensation = None if os.environ.get("NOGDC") else GlobalDriftCompensation()   # NOGDC=1: no drift compensation (ablation)
     return r
 
 
@@ -146,7 +146,7 @@ def to_linear(m):
 
 base = ppl(fill=True)
 assert abs(ppl(upto=NB) - base) < 1e-4 * base and abs(ppl(upto=NB // 2) - base) < 1e-4 * base, 'prefix cache mismatch'
-print(json.dumps({"model": MODEL, "scen": SCEN, "ppl_digital": base, "nwin": NWIN, "ctx": CTX, "times": TIMES, "clip": CLIP, "out_noise": os.environ.get("OUTNOISE", "0.0"), "fwd": os.environ.get("FWD", "{}"), "omega": os.environ.get("OMEGA", "1.0")}), flush=True)
+print(json.dumps({"model": MODEL, "scen": SCEN, "ppl_digital": base, "nwin": NWIN, "ctx": CTX, "times": TIMES, "clip": CLIP, "out_noise": os.environ.get("OUTNOISE", "0.0"), "fwd": os.environ.get("FWD", "{}"), "omega": os.environ.get("OMEGA", "1.0"), "nogdc": bool(os.environ.get("NOGDC"))}), flush=True)
 DONE = {json.loads(l)["layer"] for l in open(OUT)} if os.path.exists(OUT) else set()   # resume after a crash
 fo = open(OUT, "a")
 for li, (name, m) in enumerate(projections()):

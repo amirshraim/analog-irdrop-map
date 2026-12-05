@@ -1,0 +1,53 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 2604.92it/s]
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (283287 > 1024). Running this sequence through the model will result in indexing errors
+[transformers] `loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+{"model": "gpt2", "scen": "pcm", "ppl_digital": 27.147725129441913, "nwin": 8, "ctx": 1024, "times": [20.0, 86400.0, 2592000.0], "clip": true, "out_noise": "0.0", "fwd": "{}", "omega": "1.0", "nogdc": true}
+transformer.h.0.attn.c_attn 119.9 {'20.0': 0.246, '86400.0': 40.99, '2592000.0': 48.545}
+transformer.h.0.attn.c_proj 115.4 {'20.0': 22.138, '86400.0': 16.932, '2592000.0': 18.57}
+transformer.h.0.mlp.c_fc 123.2 {'20.0': 0.041, '86400.0': 7.441, '2592000.0': 21.883}
+transformer.h.0.mlp.c_proj 115.0 {'20.0': 0.455, '86400.0': 0.775, '2592000.0': 1.532}
+transformer.h.1.attn.c_attn 107.1 {'20.0': -0.004, '86400.0': 0.284, '2592000.0': 0.43}
+transformer.h.1.attn.c_proj 109.9 {'20.0': 0.047, '86400.0': 0.04, '2592000.0': 0.073}
+transformer.h.1.mlp.c_fc 108.5 {'20.0': 0.626, '86400.0': 0.706, '2592000.0': 1.196}
+transformer.h.1.mlp.c_proj 111.8 {'20.0': 0.249, '86400.0': 0.086, '2592000.0': 0.09}
+transformer.h.2.attn.c_attn 96.9 {'20.0': 1.038, '86400.0': 1.662, '2592000.0': 1.75}
+transformer.h.2.attn.c_proj 99.0 {'20.0': 0.055, '86400.0': 0.123, '2592000.0': 0.164}
+transformer.h.2.mlp.c_fc 104.6 {'20.0': 0.432, '86400.0': 2.362, '2592000.0': 5.631}
+transformer.h.2.mlp.c_proj 103.6 {'20.0': 0.087, '86400.0': 0.217, '2592000.0': 0.347}
+transformer.h.3.attn.c_attn 79.0 {'20.0': 0.566, '86400.0': 0.767, '2592000.0': 0.887}
+transformer.h.3.attn.c_proj 82.9 {'20.0': 0.041, '86400.0': 0.071, '2592000.0': 0.109}
+transformer.h.3.mlp.c_fc 91.4 {'20.0': 0.216, '86400.0': 4.317, '2592000.0': 9.04}
+transformer.h.3.mlp.c_proj 96.3 {'20.0': 0.042, '86400.0': 0.271, '2592000.0': 0.43}
+transformer.h.4.attn.c_attn 84.7 {'20.0': 0.586, '86400.0': 1.129, '2592000.0': 1.49}
+transformer.h.4.attn.c_proj 87.5 {'20.0': 0.024, '86400.0': 0.12, '2592000.0': 0.211}
+transformer.h.4.mlp.c_fc 91.4 {'20.0': 0.362, '86400.0': 4.504, '2592000.0': 8.723}
+transformer.h.4.mlp.c_proj 96.0 {'20.0': 0.133, '86400.0': 0.881, '2592000.0': 1.221}
+transformer.h.5.attn.c_attn 83.2 {'20.0': 1.857, '86400.0': 3.053, '2592000.0': 3.855}
+transformer.h.5.attn.c_proj 81.1 {'20.0': 0.051, '86400.0': 0.439, '2592000.0': 0.644}
+transformer.h.5.mlp.c_fc 87.0 {'20.0': 0.071, '86400.0': 4.247, '2592000.0': 9.791}
+transformer.h.5.mlp.c_proj 84.7 {'20.0': 0.074, '86400.0': 0.488, '2592000.0': 0.68}
+transformer.h.6.attn.c_attn 77.3 {'20.0': 1.185, '86400.0': 1.95, '2592000.0': 2.081}
+transformer.h.6.attn.c_proj 75.3 {'20.0': 0.047, '86400.0': 0.146, '2592000.0': 0.225}
+transformer.h.6.mlp.c_fc 77.8 {'20.0': 0.151, '86400.0': 2.398, '2592000.0': 4.526}
+transformer.h.6.mlp.c_proj 75.3 {'20.0': 0.027, '86400.0': 0.367, '2592000.0': 0.615}
+transformer.h.7.attn.c_attn 71.8 {'20.0': 0.724, '86400.0': 2.47, '2592000.0': 2.876}
+transformer.h.7.attn.c_proj 61.1 {'20.0': 0.076, '86400.0': 0.422, '2592000.0': 0.601}
+transformer.h.7.mlp.c_fc 66.9 {'20.0': 0.075, '86400.0': 0.974, '2592000.0': 1.759}
+transformer.h.7.mlp.c_proj 65.2 {'20.0': -0.019, '86400.0': 0.091, '2592000.0': 0.244}
+transformer.h.8.attn.c_attn 59.5 {'20.0': 0.785, '86400.0': 1.993, '2592000.0': 2.237}
+transformer.h.8.attn.c_proj 56.4 {'20.0': 0.05, '86400.0': 0.422, '2592000.0': 0.616}
+transformer.h.8.mlp.c_fc 56.9 {'20.0': 0.291, '86400.0': 1.202, '2592000.0': 1.892}
+transformer.h.8.mlp.c_proj 55.6 {'20.0': 0.058, '86400.0': 0.459, '2592000.0': 0.73}
+transformer.h.9.attn.c_attn 50.8 {'20.0': 0.695, '86400.0': 2.578, '2592000.0': 2.905}
+transformer.h.9.attn.c_proj 47.4 {'20.0': 0.087, '86400.0': 0.478, '2592000.0': 0.673}
+transformer.h.9.mlp.c_fc 54.0 {'20.0': 0.111, '86400.0': 1.145, '2592000.0': 1.838}
+transformer.h.9.mlp.c_proj 50.7 {'20.0': -0.012, '86400.0': 0.151, '2592000.0': 0.3}
+transformer.h.10.attn.c_attn 46.4 {'20.0': 0.284, '86400.0': 1.25, '2592000.0': 1.456}
+transformer.h.10.attn.c_proj 42.5 {'20.0': 0.104, '86400.0': 0.373, '2592000.0': 0.507}
+transformer.h.10.mlp.c_fc 45.9 {'20.0': 0.11, '86400.0': 0.724, '2592000.0': 1.278}
+transformer.h.10.mlp.c_proj 47.1 {'20.0': 0.002, '86400.0': 0.111, '2592000.0': 0.29}
+transformer.h.11.attn.c_attn 39.3 {'20.0': 0.489, '86400.0': 1.459, '2592000.0': 1.963}
+transformer.h.11.attn.c_proj 38.2 {'20.0': 2.668, '86400.0': 4.336, '2592000.0': 5.009}
+transformer.h.11.mlp.c_fc 41.2 {'20.0': -0.111, '86400.0': 3.397, '2592000.0': 6.329}
+transformer.h.11.mlp.c_proj 39.8 {'20.0': 0.197, '86400.0': 0.58, '2592000.0': 0.867}
