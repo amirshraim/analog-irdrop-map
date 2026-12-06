@@ -1,0 +1,45 @@
+  trained noise seed 0 (1s)
+  trained noise seed 1 (1s)
+  trained noise seed 2 (2s)
+  trained noise seed 3 (3s)
+  trained noise seed 4 (3s)
+  trained noise+clip seed 0 (4s)
+  trained noise+clip seed 1 (5s)
+  trained noise+clip seed 2 (5s)
+  trained noise+clip seed 3 (6s)
+  trained noise+clip seed 4 (6s)
+  trained DR seed 0 (40s)
+  trained DR seed 1 (43s)
+  trained DR seed 2 (78s)
+  trained DR seed 3 (82s)
+  trained DR seed 4 (113s)
+  trained DR+clip seed 0 (117s)
+  trained DR+clip seed 1 (149s)
+  trained DR+clip seed 2 (157s)
+  trained DR+clip seed 3 (188s)
+  trained DR+clip seed 4 (193s)
+  evaluated noise (204s)
+  evaluated noise+clip (215s)
+  evaluated DR (227s)
+  evaluated DR+clip (237s)
+
+Digital 8-bit reference (nJ/inference): compute 1.09  SRAM-weights 7.01  DRAM-weights 758.8
+
+Cheapest config reaching >= 90.0% on combined hardware (default energy params):
+  noise       NEVER reaches 90.0%  (best 89.9%)
+  noise+clip    1.370 nJ  tiles=16   bits=6  acc=91.1%  [array 0.002 | adc 0.947 | dac 0.410 | add 0.011 nJ]
+  DR          NEVER reaches 90.0%  (best 87.6%)
+  DR+clip       0.652 nJ  tiles=32   bits=5  acc=90.6%  [array 0.002 | adc 0.237 | dac 0.410 | add 0.004 nJ]
+
+Sensitivity: cheapest method (and its energy, nJ) at >= 90% for each assumption set
+ADC FOM fJ  G_on uS          noise  noise+clip          DR     DR+clip   winner
+        10        1        never       0.283     never       0.133   DR+clip
+        10       10        never       0.285     never       0.135   DR+clip
+        10      100        never       0.305     never       0.155   DR+clip
+        50        1        never       1.368     never       0.650   DR+clip
+        50       10        never       1.370     never       0.652   DR+clip
+        50      100        never       1.391     never       0.672   DR+clip
+       250        1        never       6.795     never       3.236   DR+clip
+       250       10        never       6.797     never       3.238   DR+clip
+       250      100        never       6.818     never       3.258   DR+clip
+winners across the grid: ['DR+clip']

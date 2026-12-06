@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the preprint below."
+title: "analog-irdrop-map: code and data for 'Where Does IR Drop Matter for Analog In-Memory Computing?'"
+authors:
+  - family-names: Shraim
+    given-names: Amir
+repository-code: "https://github.com/amirshraim/analog-irdrop-map"
+license: MIT
+keywords:
+  - analog in-memory computing
+  - IR drop
+  - crossbar arrays
+  - hardware-aware training
+  - ngspice
+preferred-citation:
+  type: generic
+  authors:
+    - family-names: Shraim
+      given-names: Amir
+  title: "Where Does IR Drop Matter for Analog In-Memory Computing? A Circuit-Validated Design Map, and the Limits of an Approximate IR-Drop Model"
+  year: 2026
+  publisher:
+    name: Zenodo
+  doi: "10.5281/zenodo.24711651"
+  url: "https://doi.org/10.5281/zenodo.24711651"

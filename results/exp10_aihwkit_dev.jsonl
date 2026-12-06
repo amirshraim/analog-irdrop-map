@@ -1,0 +1,9 @@
+{"method": "noise+clip", "seed": 100, "setting": "aihwkit PCM 1 day, no IR drop", "acc": 0.8919999999999999, "chips": [0.8945, 0.8895]}
+{"method": "DR+clip+gain", "seed": 100, "setting": "aihwkit PCM 1 day, no IR drop", "acc": 0.8665, "chips": [0.8645, 0.8685]}
+{"method": "clean", "seed": 100, "setting": "aihwkit PCM 1 day, no IR drop", "acc": 0.88125, "chips": [0.879, 0.8835]}
+{"method": "clean", "seed": 100, "setting": "aihwkit PCM 1 day, r 7.5e-4", "acc": 0.8765000000000001, "chips": [0.873, 0.88]}
+{"method": "DR+clip+gain", "seed": 100, "setting": "aihwkit PCM 1 day, r 7.5e-4", "acc": 0.824, "chips": [0.817, 0.831]}
+{"method": "clean", "seed": 100, "setting": "aihwkit PCM 1 day, r 2e-3", "acc": 0.7625, "chips": [0.7545, 0.7705]}
+{"method": "noise+clip", "seed": 100, "setting": "aihwkit PCM 1 day, r 7.5e-4", "acc": 0.86625, "chips": [0.867, 0.8655]}
+{"method": "noise+clip", "seed": 100, "setting": "aihwkit PCM 1 day, r 2e-3", "acc": 0.076, "chips": [0.077, 0.075]}
+{"method": "DR+clip+gain", "seed": 100, "setting": "aihwkit PCM 1 day, r 2e-3", "acc": 0.10400000000000001, "chips": [0.1125, 0.0955]}

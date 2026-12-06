@@ -1,0 +1,13 @@
+uniform 256x64                           r=0.002   e(ours) 7.3e-08  e(aihwkit) 932  e(ideal) 6.67  |y_spice|/|y_ideal| 0.134
+uniform 256x64                           r=0.00075 e(ours) 3.8e-08  e(aihwkit) 18  e(ideal) 3.07  |y_spice|/|y_ideal| 0.249
+uniform 256x64                           r=7.5e-05 e(ours) 1.3e-07  e(aihwkit) 0.187  e(ideal) 0.415  |y_spice|/|y_ideal| 0.709
+uniform 512x64                           r=0.00075 e(ours) 5.2e-08  e(aihwkit) 3.25e+03  e(ideal) 6.93  |y_spice|/|y_ideal| 0.125
+uniform 512x64                           r=7.5e-05 e(ours) 1.2e-07  e(aihwkit) 0.128  e(ideal) 1.3  |y_spice|/|y_ideal| 0.431
+uniform 576x64                           r=7.5e-05 e(ours) 1.1e-07  e(aihwkit) 0.287  e(ideal) 1.58  |y_spice|/|y_ideal| 0.385
+uniform 512x64                           r=0.002   e(ours) 7.6e-08  e(aihwkit) 1.27e+05  e(ideal) 14  |y_spice|/|y_ideal| 0.066
+uniform 576x64                           r=0.00075 e(ours) 3.8e-08  e(aihwkit) 7.63e+03  e(ideal) 7.94  |y_spice|/|y_ideal| 0.110
+uniform 576x64                           r=0.002   e(ours) 7.5e-08  e(aihwkit) 2.35e+05  e(ideal) 15.7  |y_spice|/|y_ideal| 0.059
+trained 576x64 (ResNet-20 layer, G+)     r=0.00075 e(ours) 1.9e-07  e(aihwkit) 1.42e+04  e(ideal) 8.43  |y_spice|/|y_ideal| 0.107
+trained 576x64 (ResNet-20 layer, G+)     r=7.5e-05 e(ours) 1.0e-07  e(aihwkit) 1.37  e(ideal) 1.76  |y_spice|/|y_ideal| 0.363
+trained 576x64 (ResNet-20 layer, G+)     r=0.002   e(ours) 6.6e-08  e(aihwkit) 2.09e+05  e(ideal) 16.8  |y_spice|/|y_ideal| 0.057
+{"H1": true, "H2": true, "H3": true}
